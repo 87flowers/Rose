@@ -20,7 +20,7 @@ namespace rose {
 
     virtual ~EngineOutputUci() = default;
 
-    virtual auto info(EngineOutput::Info args) -> void override {
+    auto info(EngineOutput::Info args) -> void override {
       const auto time_ms = time::cast<time::Milliseconds>(args.time);
       const u64 nps = time::nps<u64>(args.nodes, args.time);
       fmt::print("info depth {} score cp {} time {} nodes {} nps {} pv {}\n",
@@ -32,7 +32,7 @@ namespace rose {
                  args.pv.to_string(format));
     }
 
-    virtual auto bestmove(Move m) -> void override {
+    auto bestmove(Move m) -> void override {
       fmt::print("bestmove {}\n", m.to_string(format));
       std::fflush(stdout);
     }
