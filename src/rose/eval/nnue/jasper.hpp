@@ -81,6 +81,10 @@ namespace rose::eval::nnue {
           m_accum(accum) {
       }
 
+      auto on_king_move(const Position& pos, Color stm, Square from, Square to) -> void {
+        rose_unused(pos, stm, from, to);
+      }
+
       auto on_add(const Position& pos, Color side, PieceType ptype, Square sq) -> void {
         add(m_net, m_accum.values[0], feature_index(Color::white, sq, ptype, side));
         add(m_net, m_accum.values[1], feature_index(Color::black, sq, ptype, side));
@@ -104,6 +108,10 @@ namespace rose::eval::nnue {
       auto on_promote(const Position& pos, Color side, PieceType dst_ptype, Square from, Square to) -> void {
         on_remove(pos, side, PieceType::p, from);
         on_add(pos, side, dst_ptype, to);
+      }
+
+      auto on_finalize(const Position& pos) -> void {
+        rose_unused(pos);
       }
     };
 
