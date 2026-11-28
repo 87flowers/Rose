@@ -3,7 +3,7 @@
 </div>
 
 Rose is an experimental classical chess and <a href="https://en.wikipedia.org/wiki/Fischer_random_chess">chess960</a> engine.
-Most notably, Rose was the first engine to utilise <a href="https://87flowers.com/byteboard-attack-tables-1/">SIMD-accelerated attack tables</a>.
+Most notably, Rose is the first engine to utilise <a href="https://87flowers.com/byteboard-attack-tables-1/">SIMD-accelerated attack tables</a>.
 
 Rose makes heavy use of SIMD; it relies on AVX512 for performance. Performance on other microarchitectures is not a focus of this project.
 
@@ -19,6 +19,20 @@ For official releases, please visit: https://github.com/87flowers/Rose/releases
 
 We recommend using the AVX512 build for your operating system if you have a CPU that supports it, as this would be the fastest.
 You can get a speed comparison by running `bench` on each downloaded executable.
+
+## Strength
+
+| Version         | [CCRL 40/15][ccrl-4015] | [CCRL FRC][ccrl-frc] | [COPE Bullet][cope-bullet] | [COPE Rapid][cope-rapid] | [COPE DFRC][cope-dfrc] |
+|:---------------:|:-----------------------:|:--------------------:|:--------------------------:|:------------------------:|:----------------------:|
+| [1.0.1][v1-0-1] | 3464                    | 3793                 | 3467                       | 3500                     | 3530                   |
+
+[ccrl-4015]: https://computerchess.org.uk/4040/cgi/compare_engines.cgi?class=Single-CPU+engines&only_best_in_class=on&num_best_in_class=1&print=Rating+list
+[ccrl-frc]: https://computerchess.org.uk/404FRC/
+[cope-bullet]: https://cope-chess.live/ratings/all-round-bullet
+[cope-rapid]: https://cope-chess.live/ratings/all-round-rapid
+[cope-dfrc]: https://cope-chess.live/ratings/dfrc-all-round-rapid
+
+[v1-0-1]: https://github.com/87flowers/Rose/releases/tag/1.0.1
 
 ## Building Rose
 
