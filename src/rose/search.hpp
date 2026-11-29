@@ -102,6 +102,8 @@ namespace rose {
     Score static_eval = score::none;
     i32 reduction = 0;
     ContinuationHistorySubtable* conthist = nullptr;
+    Bitboard enemy_threatened;
+    PieceType moved_piece = PieceType::none;
   };
 
   struct SearchData {

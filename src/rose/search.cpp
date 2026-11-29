@@ -380,6 +380,8 @@ namespace rose {
     const Color stm = position.stm();
     const Bitboard enemy_threatened = position.attack_table(!stm).bitboard_any();
 
+    ss->enemy_threatened = enemy_threatened;
+
     const tt::LookupResult tte = tt_load();
     Move hint_move = tte.move;
 
@@ -685,6 +687,11 @@ namespace rose {
       }
     }
 
+    if (!is_root && actual_node_type == NodeType::all && ss[-1].move.is_quiet()) {
+      const i32 pcm_bonus = std::min(164_z * depth - 87_z, 1705_z);
+      m_sd.quiet_history.update(!stm, ss[-1].enemy_threatened, ss[-1].move, pcm_bonus);
+    }
+
     if (best_score == score::none) {
       if (excluded)
         return score::min_score;
@@ -940,6 +947,7 @@ namespace rose {
     m_shared.transposition_table.prefetch(m_hash_stack.back().full());
     const Position child_position = position.move(mv, m_evaluation.observer());
     ss->move = mv;
+    ss->moved_piece = position.board()[mv.from()].ptype();
     ss->conthist = m_sd.continuation_history.get_subtable(!child_position.stm(), child_position.ptype_at(mv.to()), mv);
     ss[1].raw_static_eval = score::none;
     ss[1].static_eval = score::none;
@@ -953,6 +961,7 @@ namespace rose {
     m_shared.transposition_table.prefetch(m_hash_stack.back().full());
     const Position child_position = position.null_move();
     ss->move = Move::none();
+    ss->moved_piece = PieceType::none;
     ss->conthist = nullptr;
     ss[1].raw_static_eval = score::none;
     ss[1].static_eval = score::none;
@@ -964,6 +973,7 @@ namespace rose {
     m_evaluation.pop();
     m_hash_stack.pop_back();
     ss->move = Move::none();
+    ss->moved_piece = PieceType::none;
     ss->conthist = nullptr;
     ss[1].raw_static_eval = score::none;
     ss[1].static_eval = score::none;
