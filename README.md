@@ -24,6 +24,7 @@ You can get a speed comparison by running `bench` on each downloaded executable.
 
 | Version         | [CCRL 40/15][ccrl-4015] | [CCRL FRC][ccrl-frc] | [COPE Bullet][cope-bullet] | [COPE Rapid][cope-rapid] | [COPE DFRC][cope-dfrc] |
 |:---------------:|:-----------------------:|:--------------------:|:--------------------------:|:------------------------:|:----------------------:|
+| [1.1.0][v1-1-0] | pending                 | pending              | 3521                       | 3529                     | 3607                   |
 | [1.0.1][v1-0-1] | 3464                    | 3793                 | 3467                       | 3500                     | 3530                   |
 
 [ccrl-4015]: https://computerchess.org.uk/4040/cgi/compare_engines.cgi?class=Single-CPU+engines&only_best_in_class=on&num_best_in_class=1&print=Rating+list
@@ -32,6 +33,7 @@ You can get a speed comparison by running `bench` on each downloaded executable.
 [cope-rapid]: https://cope-chess.live/ratings/all-round-rapid
 [cope-dfrc]: https://cope-chess.live/ratings/dfrc-all-round-rapid
 
+[v1-1-0]: https://github.com/87flowers/Rose/releases/tag/1.1.0
 [v1-0-1]: https://github.com/87flowers/Rose/releases/tag/1.0.1
 
 ## Building Rose
