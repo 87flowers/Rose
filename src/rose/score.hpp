@@ -26,6 +26,12 @@ namespace rose::score {
     return std::clamp(score, min_normal_score, max_normal_score);
   }
 
+  inline constexpr auto lerp(Score a_, Score b_, i32 fraction) -> Score {
+    const i64 a = static_cast<i64>(a_);
+    const i64 b = static_cast<i64>(b_);
+    return static_cast<Score>((a * (1024 - fraction) + b * fraction) / 1024);
+  }
+
   inline constexpr auto is_theoretical(Score score) -> bool {
     return score < min_normal_score || score > max_normal_score;
   }

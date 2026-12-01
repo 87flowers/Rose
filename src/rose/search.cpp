@@ -433,7 +433,7 @@ namespace rose {
 
       // Reverse Futility Pruning
       if (depth <= 15 && static_eval - 59_z * depth - 4_z * depth * depth >= beta) {
-        return static_eval;
+        return score::lerp(static_eval, beta, 512_zl);
       }
 
       // Razoring

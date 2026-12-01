@@ -18,6 +18,7 @@ namespace rose {
   // clang-format on
 
   rose_define_tunable_marker(_z);
+  rose_define_tunable_marker(_zl);
 
 }  // namespace rose
 
