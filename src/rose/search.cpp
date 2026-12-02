@@ -598,7 +598,7 @@ namespace rose {
       Score score = score::none;
 
       // Late Move Reductions
-      if (depth >= 3 && searched_moves > 1 + 2 * (expected == NodeType::pv)) {
+      if (depth >= 3 && searched_moves > 2 + 2 * (expected == NodeType::pv)) {
         const i32 log2_depth = std::bit_width(static_cast<u32>(depth)) - 1;
         const i32 log2_searched_moves = std::bit_width(static_cast<u32>(searched_moves)) - 1;
 
