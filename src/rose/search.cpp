@@ -472,8 +472,8 @@ namespace rose {
       }
 
       // ProbCut
-      if (depth >= 7 && !score::is_theoretical(beta) && !hint_move.is_quiet()) {
-        const i32 pc_depth = depth - 5;
+      if (depth >= 9 && !score::is_theoretical(beta) && !hint_move.is_quiet() && expected == NodeType::cut) {
+        const i32 pc_depth = depth - 4;
         const Score pc_beta = beta + 300_z;
 
         ss->is_probe = true;
