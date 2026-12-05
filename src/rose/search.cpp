@@ -568,11 +568,6 @@ namespace rose {
       }();
 
       if (!score::is_loss(best_score) && !is_in_check && !is_root) {
-        // ProbCut Termination
-        if (ss->is_probe && !mv.is_noisy()) {
-          break;
-        }
-
         // Late Move Pruning
         if (!mv.is_noisy() && searched_moves >= i64 {4415_z + 953_z * depth * depth} *
                                                   (526_z + 550_z * improving + 356_z * (expected == NodeType::pv)) / (1024 * 1024)) {
