@@ -472,6 +472,13 @@ namespace rose {
       }
     }
 
+    // TT Probcut
+    const Score probcut_beta = beta + 420_z;
+    if (!is_root && expected == NodeType::cut && !excluded && !hint_move.is_quiet() && depth >= 9 && tte.is_some() && tte.depth >= depth - 4 &&
+        tte.score >= probcut_beta && !score::is_theoretical(beta) && !score::is_theoretical(tte.score)) {
+      return probcut_beta;
+    }
+
     // Internal iterative deepening
     if (!is_root && expected == NodeType::pv && depth >= 8 && hint_move.is_none() && !excluded) {
       const i32 iid_depth = (794_z * depth - 1525_z) / 1024;
