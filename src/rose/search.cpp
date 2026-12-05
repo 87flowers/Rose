@@ -425,7 +425,7 @@ namespace rose {
                            ss[-4].static_eval != score::none ? static_eval > ss[-4].static_eval :
                                                                false;
 
-    if (expected != NodeType::pv && !is_in_check && !excluded) {
+    if (expected != NodeType::pv && !is_in_check && !excluded && !ss->is_probe) {
       // Hindsight extension
       if (depth <= 20 && ss[-1].reduction >= 4 && ss[-1].static_eval != score::none && static_eval <= -ss[-1].static_eval) {
         depth++;
@@ -469,6 +469,19 @@ namespace rose {
               return score;
           }
         }
+      }
+
+      // ProbCut
+      if (depth >= 7 && !score::is_theoretical(beta) && !hint_move.is_quiet()) {
+        const i32 pc_depth = depth - 3;
+        const Score pc_beta = beta + 500;
+
+        ss->is_probe = true;
+        const Score pc_score = search<expected>(ctrl, position, pv, pc_beta - 1, pc_beta, ss, ply, pc_depth);
+        ss->is_probe = false;
+
+        if (pc_score >= pc_beta)
+          return pc_score;
       }
     }
 
@@ -555,6 +568,11 @@ namespace rose {
       }();
 
       if (!score::is_loss(best_score) && !is_in_check && !is_root) {
+        // ProbCut Termination
+        if (ss->is_probe && !mv.is_noisy()) {
+          break;
+        }
+
         // Late Move Pruning
         if (!mv.is_noisy() && searched_moves >= i64 {4415_z + 953_z * depth * depth} *
                                                   (526_z + 550_z * improving + 356_z * (expected == NodeType::pv)) / (1024 * 1024)) {

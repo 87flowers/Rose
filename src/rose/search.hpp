@@ -101,6 +101,7 @@ namespace rose {
     Score raw_static_eval = score::none;
     Score static_eval = score::none;
     i32 reduction = 0;
+    bool is_probe = false;
     ContinuationHistorySubtable* conthist = nullptr;
   };
 
