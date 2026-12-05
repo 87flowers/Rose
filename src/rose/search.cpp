@@ -472,10 +472,10 @@ namespace rose {
       }
     }
 
-    // TT Probcut
+    // In-Check TT Probcut
     const Score probcut_beta = beta + 420_z;
-    if (!is_root && expected == NodeType::all && tte.bound == NodeType::cut && !excluded && depth <= 14 && hint_move.is_noisy() &&
-        tte.depth >= depth - 3 && tte.score >= probcut_beta && !score::is_theoretical(beta) && !score::is_theoretical(tte.score)) {
+    if (!is_root && is_in_check && expected != NodeType::pv && tte.bound == NodeType::cut && !excluded && depth <= 14 && tte.depth >= depth - 3 &&
+        tte.score >= probcut_beta && !score::is_theoretical(beta) && !score::is_theoretical(tte.score)) {
       return probcut_beta;
     }
 
