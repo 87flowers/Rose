@@ -473,8 +473,8 @@ namespace rose {
 
       // ProbCut
       if (depth >= 7 && !score::is_theoretical(beta) && !hint_move.is_quiet()) {
-        const i32 pc_depth = depth - 4;
-        const Score pc_beta = beta + 400_z;
+        const i32 pc_depth = depth - 5;
+        const Score pc_beta = beta + 300_z;
 
         ss->is_probe = true;
         const Score pc_score = search<expected>(ctrl, position, pv, pc_beta - 1, pc_beta, ss, ply, pc_depth);
