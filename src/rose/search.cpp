@@ -474,8 +474,8 @@ namespace rose {
 
     // TT Probcut
     const Score probcut_beta = beta + 420_z;
-    if (!is_root && expected == NodeType::cut && !excluded && !hint_move.is_quiet() && depth >= 9 && tte.is_some() && tte.depth >= depth - 4 &&
-        tte.score >= probcut_beta && !score::is_theoretical(beta) && !score::is_theoretical(tte.score)) {
+    if (!is_root && expected == NodeType::cut && tte.bound == NodeType::cut && !excluded && hint_move.is_noisy() && depth >= 9 &&
+        tte.depth >= depth - 4 && tte.score >= probcut_beta && !score::is_theoretical(beta) && !score::is_theoretical(tte.score)) {
       return probcut_beta;
     }
 
