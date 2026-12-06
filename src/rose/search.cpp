@@ -653,7 +653,10 @@ namespace rose {
       }
       // PVS Full Window Search
       if (expected == NodeType::pv && (searched_moves == 1 || score > alpha)) {
-        score = -search<NodeType::pv>(ctrl, child_position, child_pv, -beta, -alpha, ss + 1, ply + 1, new_depth);
+        i32 fw_depth = new_depth;
+        if (mv == tte.move && tte.depth > 1)
+          fw_depth = std::max(fw_depth, 1);
+        score = -search<NodeType::pv>(ctrl, child_position, child_pv, -beta, -alpha, ss + 1, ply + 1, fw_depth);
       }
 
       if (m_shared.stopping)
