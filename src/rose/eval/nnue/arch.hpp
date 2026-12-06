@@ -11,7 +11,8 @@ namespace rose::eval::nnue {
   x(jasper256, Jasper<256>)        \
   x(kyanite256, Kyanite<256>)      \
   x(kyanite512, Kyanite<512>)      \
-  x(kyanite768, Kyanite<768>)
+  x(kyanite768, Kyanite<768>)      \
+  x(kyanite1024, Kyanite<1024>)
   // clang-format on
 
 }  // namespace rose::eval::nnue
