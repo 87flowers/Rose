@@ -853,7 +853,7 @@ namespace rose {
     for (Move mv = moves.next(); mv.is_some(); mv = moves.next()) {
       if (!score::is_loss(best_score) && !is_in_check) {
         // Late Move Pruning
-        if (leaf_expected != NodeType::pv && searched_moves >= 3 && ss[-1].move.to() != mv.to())
+        if (leaf_expected != NodeType::pv && searched_moves >= 2 && ss[-1].move.to() != mv.to())
           break;
 
         // QS SEE Pruning
