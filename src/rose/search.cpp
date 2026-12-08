@@ -494,7 +494,7 @@ namespace rose {
     }
 
     // Internal iterative reductions
-    if (!is_root && expected.is_pv_or_cut() && depth >= 5 && hint_move.is_none() && !excluded) {
+    if (!is_root && expected.is_pv_or_cut() && depth >= 5 && (hint_move.is_none() || tte.depth + 2 < depth / 2) && !excluded) {
       depth--;
     }
 
