@@ -380,7 +380,7 @@ namespace rose {
     const Color stm = position.stm();
     const Bitboard enemy_threatened = position.attack_table(!stm).bitboard_any();
 
-    const tt::LookupResult tte = tt_load();
+    tt::LookupResult tte = tt_load();
     Move hint_move = tte.move;
 
     // Transposition Table Cutoffs
@@ -487,10 +487,10 @@ namespace rose {
       search<NodeType::pv>(ctrl, position, pv, alpha, beta, ss, ply, iid_depth);
       m_iid_iteration--;
 
-      const auto iid_tte = tt_load();
-      hint_move = iid_tte.move;
-      if (m_iid_iteration > 0 && iid_tte.depth >= depth)
-        return iid_tte.score;
+      tte = tt_load();
+      hint_move = tte.move;
+      if (m_iid_iteration > 0 && tte.depth >= depth)
+        return tte.score;
     }
 
     // Internal iterative reductions
