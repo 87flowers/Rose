@@ -480,7 +480,7 @@ namespace rose {
     }
 
     // Internal iterative deepening
-    if (!is_root && expected == NodeType::pv && depth >= 8 && hint_move.is_none() && !excluded) {
+    if (!is_root && expected == NodeType::pv && depth >= 8 && (hint_move.is_none() || tte.depth < (depth * 512_z - 4096_z) / 1024) && !excluded) {
       const i32 iid_depth = (794_z * depth - 1525_z) / 1024;
 
       m_iid_iteration++;
@@ -494,7 +494,7 @@ namespace rose {
     }
 
     // Internal iterative reductions
-    if (!is_root && expected.is_pv_or_cut() && depth >= 5 && (hint_move.is_none() || tte.depth + 2 < depth / 2) && !excluded) {
+    if (!is_root && expected.is_pv_or_cut() && depth >= 5 && hint_move.is_none() && !excluded) {
       depth--;
     }
 
