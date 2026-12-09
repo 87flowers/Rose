@@ -605,8 +605,8 @@ namespace rose {
       Line child_pv {};
       Score score = score::none;
 
-      // Late Move Reductions
-      if (depth >= 3 && searched_moves > 2) {
+      // Late Move Reductions and PVS Scout Search
+      if (expected != NodeType::pv || searched_moves > 1) {
         const i32 log2_depth = std::bit_width(static_cast<u32>(depth)) - 1;
         const i32 log2_searched_moves = std::bit_width(static_cast<u32>(searched_moves)) - 1;
 
@@ -622,7 +622,11 @@ namespace rose {
         reduction += 937_z * (expected == NodeType::cut);
         reduction -= 844_z * child_position.is_in_check();
 
-        const i32 lmr_depth = std::min(std::max(new_depth - reduction / 1024, 0), new_depth) + (expected == NodeType::pv);
+        reduction *= std::min(depth * 24_z - 20_z, 64);
+        reduction /= 64;
+
+        const i32 lmr_depth =
+          std::min(std::max(new_depth - reduction / 1024, 0), new_depth) + (expected == NodeType::pv && depth >= 3 && searched_moves > 2);
 
         ss->reduction = new_depth - lmr_depth;
         score = -search<expected.next()>(ctrl, child_position, child_pv, -alpha - 1, -alpha, ss + 1, ply + 1, lmr_depth);
@@ -646,10 +650,6 @@ namespace rose {
                 ss[-i].conthist->update(stm, position.ptype_at(mv.from()), mv, score <= alpha ? -cont_malus : cont_bonus);
           }
         }
-      }
-      // PVS Scout Search
-      else if (expected != NodeType::pv || searched_moves > 1) {
-        score = -search<expected.next()>(ctrl, child_position, child_pv, -alpha - 1, -alpha, ss + 1, ply + 1, new_depth);
       }
       // PVS Full Window Search
       if (expected == NodeType::pv && (searched_moves == 1 || score > alpha)) {
