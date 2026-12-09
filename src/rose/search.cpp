@@ -514,7 +514,7 @@ namespace rose {
       ss->excluded = Move::none();
 
       // Multicut
-      if (singular_score >= singular_beta && singular_beta >= beta) {
+      if ((ply >= 3 || expected != NodeType::pv) && singular_score >= singular_beta && singular_beta >= beta) {
         return singular_beta;
       }
 
