@@ -563,7 +563,7 @@ namespace rose {
 
       if (!score::is_loss(best_score) && !is_in_check && !is_root) {
         // Late Move Pruning
-        if (!mv.is_noisy() && searched_moves >= i64 {2500_z + 953_z * depth * depth + 2048_z / ply} *
+        if (!mv.is_noisy() && searched_moves >= i64 {1800_z + 900_z * depth * depth + 2000_z / ply} *
                                                   (526_z + 550_z * improving + 356_z * (expected == NodeType::pv)) / (1024 * 1024)) {
           moves.skip_quiet();
           continue;
