@@ -115,7 +115,7 @@ namespace rose {
       i32 score = 0;
       score += victim_score[victim.to_index()] * 7_z;
       score += m_sd.noisy_history.get(stm, attacker, mv);
-      score += 500_z * (m_ss[-1].move.to() == mv.to());
+      score += 50_z * (m_ss[-1].move.to() == mv.to());
 
       scores[i] = score * 256 - i;
     }
