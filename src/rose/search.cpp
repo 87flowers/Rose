@@ -612,11 +612,10 @@ namespace rose {
         i32 reduction = 0;
 
         if (mv.is_noisy()) {
-          reduction = 1271_z + 180_z * log2_depth * log2_searched_moves;
+          reduction = 1021_z + 180_z * log2_depth * log2_searched_moves;
         } else {
-          reduction = 2505_z + 214_z * log2_depth * log2_searched_moves;
+          reduction = 2255_z + 214_z * log2_depth * log2_searched_moves;
         }
-        reduction -= 64_z * searched_moves;
         reduction -= 970_z * (expected == NodeType::pv);
         reduction -= 132_z * history / 1024;
         reduction += 937_z * (expected == NodeType::cut);
@@ -654,7 +653,7 @@ namespace rose {
       }
       // PVS Scout Search
       else if (expected != NodeType::pv || searched_moves > 1) {
-        const i32 scout_depth = new_depth - std::clamp(200_z * reduction / (1024 * 1024), 0, 1);
+        const i32 scout_depth = new_depth - std::clamp(420_z * (reduction - 1024_z) / (1024 * 1024), 0, 1);
 
         score = -search<expected.next()>(ctrl, child_position, child_pv, -alpha - 1, -alpha, ss + 1, ply + 1, scout_depth);
       }
