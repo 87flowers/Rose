@@ -526,6 +526,11 @@ namespace rose {
         // Triple extension
         extension += expected != NodeType::pv && singular_score <= singular_beta - 131_z;
       }
+      // Alternative move
+      else if (singular_score > tte.score) {
+        extension = 0;
+        hint_move = Move::none();
+      }
       // Negative extension
       else if (expected == NodeType::cut) {
         extension = -2;
