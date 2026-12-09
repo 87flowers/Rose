@@ -437,7 +437,7 @@ namespace rose {
       }
 
       // Razoring
-      if (expected == NodeType::all && depth <= 4 && static_eval + 548_z * depth < alpha) {
+      if (depth <= 4 + 4 * (expected == NodeType::all) && static_eval + 548_z * depth < alpha) {
         const Score razor_score = qsearch<expected.narrow()>(ctrl, position, pv, alpha, beta, ss, ply);
         if (razor_score <= alpha) {
           return razor_score;
