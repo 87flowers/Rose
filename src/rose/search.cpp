@@ -524,9 +524,9 @@ namespace rose {
         // Single extension
         extension = 1;
         // Double extension
-        extension += singular_score <= singular_beta - 21_z - 250_z * (expected == NodeType::pv);
+        extension += singular_score <= singular_beta - 21_z - 400_z * (expected == NodeType::pv);
         // Triple extension
-        extension += singular_score <= singular_beta - 131_z - 340_z * (expected == NodeType::pv);
+        extension += expected != NodeType::pv && singular_score <= singular_beta - 131_z;
       }
       // Negative extension
       else if (expected == NodeType::cut) {
