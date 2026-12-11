@@ -509,10 +509,8 @@ namespace rose {
       const Score singular_beta = std::max(score::min_score, tte.score - 2 * depth);
       const i32 singular_depth = depth / 2;
 
-      constexpr NodeType narrowed_type = expected == NodeType::pv ? NodeType::all : expected;
-
       ss->excluded = hint_move;
-      const Score singular_score = search<narrowed_type>(ctrl, position, pv, singular_beta - 1, singular_beta, ss, ply, singular_depth);
+      const Score singular_score = search<expected>(ctrl, position, pv, singular_beta - 1, singular_beta, ss, ply, singular_depth);
       ss->excluded = Move::none();
 
       // Multicut
