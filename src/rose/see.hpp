@@ -6,6 +6,7 @@
 #include "rose/position.hpp"
 #include "rose/score.hpp"
 #include "rose/square.hpp"
+#include "rose/tune.hpp"
 
 #include <array>
 #include <bit>
@@ -14,7 +15,7 @@
 namespace rose::see {
 
   inline Score value(PieceType ptype) {
-    constexpr std::array<Score, PieceType::count> lut {{0, 10000, 100, 300, 300, 500, 900}};
+    const std::array<Score, PieceType::count> lut {{0, tune::see00, tune::see01, tune::see02, tune::see03, tune::see04, tune::see05}};
     return lut[ptype.to_index()];
   }
 
