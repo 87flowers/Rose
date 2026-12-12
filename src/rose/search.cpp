@@ -108,7 +108,8 @@ namespace rose {
       safe_remaining_ms = std::min(safe_remaining_ms, movetime_ms);
     }
 
-    const auto hard_limit = std::min<time::Milliseconds>(safe_remaining_ms / movestogo * tune::search01 + increment_ms * tune::search02 / 1024, safe_remaining_ms);
+    const auto hard_limit =
+      std::min<time::Milliseconds>(safe_remaining_ms / movestogo * tune::search01 + increment_ms * tune::search02 / 1024, safe_remaining_ms);
     const auto soft_limit = std::min<time::Milliseconds>(safe_remaining_ms / movestogo + increment_ms * tune::search03 / 1024, safe_remaining_ms);
 
     return {hard_limit, soft_limit};
@@ -564,7 +565,8 @@ namespace rose {
       if (!score::is_loss(best_score) && !is_in_check && !is_root) {
         // Late Move Pruning
         if (!mv.is_noisy() && searched_moves >= i64 {tune::search25 + tune::search26 * depth * depth} *
-                                                  (tune::search27 + tune::search28 * improving + tune::search29 * (expected == NodeType::pv)) / (1024 * 1024)) {
+                                                  (tune::search27 + tune::search28 * improving + tune::search29 * (expected == NodeType::pv)) /
+                                                  (1024 * 1024)) {
           moves.skip_quiet();
           continue;
         }
@@ -631,7 +633,7 @@ namespace rose {
         if (score > alpha && lmr_depth < new_depth) {
           i32 research_depth = new_depth;
           if (!is_root) {
-            research_depth += score > best_score + 64;
+            research_depth += score > best_score + 64_z;
           }
 
           score = -search<expected.next()>(ctrl, child_position, child_pv, -alpha - 1, -alpha, ss + 1, ply + 1, research_depth);
