@@ -15,7 +15,7 @@
 namespace rose::see {
 
   inline Score value(PieceType ptype) {
-    const std::array<Score, PieceType::count> lut {{0, tune::see00, tune::see01, tune::see02, tune::see03, tune::see04, tune::see05}};
+    const std::array<Score, PieceType::count> lut {{0, 9968_z, 96_z, 296_z, 312_z, 536_z, 890_z}};
     return lut[ptype.to_index()];
   }
 
