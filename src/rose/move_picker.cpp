@@ -40,7 +40,7 @@ namespace rose {
     case Stage::emit_good_noisy:
       while (m_current_index < m_moves.size()) {
         const Move mv = m_moves[m_current_index++];
-        if (!see::see(m_position, mv, tune::mp00)) {
+        if (!see::see(m_position, mv, -136_z)) {
           m_bad_noisies.push_back(mv);
           continue;
         }
@@ -105,7 +105,7 @@ namespace rose {
 
     const Color stm = m_position.stm();
 
-    const std::array<i32, PieceType::count> victim_score {{0, tune::mp01, tune::mp02, tune::mp03, tune::mp04, tune::mp05, tune::mp06}};
+    const std::array<i32, PieceType::count> victim_score {{0, 10386_z, 108_z, 276_z, 356_z, 470_z, 1049_z}};
 
     for (isize i = 0; i < m_moves.size(); i++) {
       const Move mv = m_moves[i];
