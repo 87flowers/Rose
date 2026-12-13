@@ -11,6 +11,7 @@
 #include "rose/square.hpp"
 #include "rose/util/assert.hpp"
 #include "rose/util/string.hpp"
+#include "rose/viri.hpp"
 
 #include <array>
 #include <fmt/format.h>
@@ -843,23 +844,16 @@ namespace rose {
             return std::unexpected(ParseError::invalid_char);
           place_index += spaces;
         } else if (ch == 'k' || ch == 'K') {
-          const usize color = ch == 'k';
+          const Color color = static_cast<Color::Underlying>(ch == 'k');
           const u8 current_id = 0x00;
-          if (result.m_piece_list_sq[color].m[current_id].is_valid())
-            return std::unexpected(ParseError::too_many_kings);
-          result.m_board[sq] = Place::make(static_cast<Color::Underlying>(color), PieceType::k, current_id);
-          result.m_piece_list_sq[color].m[current_id] = sq;
-          result.m_piece_list_ptype[color].m[current_id] = PieceType::k;
+          if (auto err = result.unsafe_put_piece(current_id, color, PieceType::k, sq))
+            return std::unexpected(*err);
           place_index++;
         } else if (const auto p = PieceType::parse(ch); p) {
           const auto [pt, c] = *p;
-          const usize color = c.to_index();
-          u8& current_id = id[color];
-          if (current_id >= result.m_piece_list_sq[color].m.size())
-            return std::unexpected(ParseError::too_many_pieces);
-          result.m_board[sq] = Place::make(c, pt, current_id);
-          result.m_piece_list_sq[color].m[current_id] = sq;
-          result.m_piece_list_ptype[color].m[current_id] = pt;
+          u8& current_id = id[c.to_index()];
+          if (auto err = result.unsafe_put_piece(current_id, c, pt, sq))
+            return std::unexpected(*err);
           place_index++;
           current_id++;
         } else {
@@ -959,6 +953,69 @@ namespace rose {
     } else {
       return std::unexpected(ParseError::out_of_range);
     }
+
+    result.m_since_null = 0;
+    result.m_attack_table = result.calc_attacks_slow();
+
+    return result;
+  }
+
+  auto Position::unpack(const viri::PackedBoard& packed) -> std::expected<Position, ParseError> {
+    Position result {};
+
+    // Parse board
+    {
+      const auto piece_list = packed.piece_list();
+      std::array<u8, 2> id {{0x01, 0x01}};
+      usize i = 0;
+      for (const Square sq : packed.occupied) {
+        const viri::Piece ch = piece_list[i++];
+        const Color color = viri::piece_color(ch);
+        const PieceType ptype = viri::piece_type(ch);
+        if (ptype == PieceType::k) {
+          const u8 current_id = 0x00;
+          if (const auto err = result.unsafe_put_piece(current_id, color, PieceType::k, sq))
+            return std::unexpected(*err);
+        } else {
+          u8& current_id = id[color.to_index()];
+          if (const auto err = result.unsafe_put_piece(current_id, color, ptype, sq))
+            return std::unexpected(*err);
+          current_id++;
+        }
+      }
+    }
+
+    // Parse Color
+    result.m_stm = packed.stm();
+
+    // Parse castling rights
+    {
+      const auto piece_list = packed.piece_list();
+      usize i = 0;
+      for (const Square sq : packed.occupied) {
+        const viri::Piece ch = piece_list[i++];
+        const Color color = viri::piece_color(ch);
+        if (ch == viri::Piece::white_unmoved_rook || ch == viri::Piece::black_unmoved_rook) {
+          const Square rook_sq = sq;
+          const Square king_sq = result.king_sq(color);
+          if (rook_sq.rank() != king_sq.rank() || king_sq.rank() != color.to_back_rank())
+            return std::unexpected(ParseError::invalid_board);
+          if (rook_sq.file() < king_sq.file())
+            result.m_rook_info.set_aside(color, rook_sq);
+          if (rook_sq.file() > king_sq.file())
+            result.m_rook_info.set_hside(color, rook_sq);
+        }
+      }
+    }
+
+    // Parse enpassant square
+    result.m_enpassant = packed.ep();
+
+    // Parse 50mr clock
+    result.m_50mr = packed.fifty_move_clock;
+
+    // Parse ply
+    result.m_ply = (packed.full_move_counter - 1) * 2 + static_cast<u16>(result.m_stm.to_index());
 
     result.m_since_null = 0;
     result.m_attack_table = result.calc_attacks_slow();
@@ -1086,4 +1143,31 @@ namespace rose {
     return result;
   }
 
+  auto Position::to_viri(viri::GameResult result) const -> viri::PackedBoard {
+    viri::PackedBoard packed;
+    packed.occupied = board().occupied_bitboard();
+
+    const auto pieces = [&] {
+      std::array<viri::Piece, 32> pieces {};
+      int i = 0;
+      for (const Square sq : packed.occupied) {
+        const Place p = place_at(sq);
+        pieces[i++] = viri::to_piece(p.color(), p.ptype(), sq, m_rook_info);
+      }
+      return pieces;
+    }();
+
+    for (int i = 0; i < 16; i++) {
+      packed.packed_piece_list[i] = std::to_underlying(pieces[i * 2]) | (std::to_underlying(pieces[i * 2 + 1]) << 4);
+    }
+
+    packed.stm_ep = stm().to_msb8() | (enpassant().is_valid() ? enpassant().raw : 64);
+    packed.fifty_move_clock = fifty_move_clock();
+    packed.full_move_counter = full_move_counter();
+    packed.score = 0;
+    packed.result = result;
+    packed.padding = 0;
+
+    return packed;
+  }
 }  // namespace rose
