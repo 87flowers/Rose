@@ -6,6 +6,8 @@
 #include "rose/square.hpp"
 #include "rose/util/assert.hpp"
 
+#include <utility>
+
 // viriformat encoding / decoding
 namespace rose::viri {
 
@@ -133,12 +135,24 @@ namespace rose::viri {
   struct Move {
     u16 raw;
 
+    static auto make(Square from, Square to, std::optional<PieceType> ptype, MoveType mt) -> Move {
+      rose_assert(!ptype || ptype->is_valid_promo());
+      return {static_cast<u16>(static_cast<u16>(from.raw) | static_cast<u16>(to.raw) << 6 |
+                               static_cast<u16>(ptype
+                                                  .transform([](PieceType pt) {
+                                                    return pt.raw - PieceType::n;
+                                                  })
+                                                  .value_or(0))
+                                 << 12 |
+                               static_cast<u16>(mt) << 14)};
+    }
+
     auto from() const -> Square {
       return Square {narrow_cast<u8>(raw & 0x3F)};
     }
 
     auto to() const -> Square {
-      return Square {narrow_cast<u8>(raw >> 6 & 0x3F)};
+      return Square {narrow_cast<u8>((raw >> 6) & 0x3F)};
     }
 
     auto ptype() const -> PieceType {

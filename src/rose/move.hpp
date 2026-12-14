@@ -2,10 +2,11 @@
 
 #include "rose/common.hpp"
 #include "rose/square.hpp"
+#include "rose/viri.hpp"
 
-#include <array>
 #include <expected>
 #include <fmt/format.h>
+#include <optional>
 #include <string_view>
 
 namespace rose {
@@ -107,7 +108,37 @@ namespace rose {
       return static_cast<MoveFlags>(raw & 0xF000);
     }
 
+    auto to_viri() -> viri::Move {
+      return viri::Move::make(from(), to(), is_promo() ? std::optional(ptype()) : std::nullopt, [this] {
+        switch (flags()) {
+        case MoveFlags::normal:
+        case MoveFlags::double_push:
+          return viri::MoveType::normal;
+        case MoveFlags::castle_aside:
+        case MoveFlags::castle_hside:
+          return viri::MoveType::castling;
+        case MoveFlags::promo_n:
+        case MoveFlags::promo_b:
+        case MoveFlags::promo_r:
+        case MoveFlags::promo_q:
+          return viri::MoveType::promotion;
+        case MoveFlags::cap_normal:
+          return viri::MoveType::normal;
+        case MoveFlags::enpassant:
+          return viri::MoveType::en_passant;
+        case MoveFlags::cap_promo_n:
+        case MoveFlags::cap_promo_b:
+        case MoveFlags::cap_promo_r:
+        case MoveFlags::cap_promo_q:
+          return viri::MoveType::promotion;
+        }
+      }());
+    }
+
     static auto parse(std::string_view str, MoveFormat format, const Position& context) -> std::expected<Move, ParseError>;
+    static auto parse(viri::Move vm, const Position& context) -> std::expected<Move, ParseError>;
+    static auto parse(Square from, Square to, std::optional<PieceType> ptype, MoveFormat format, const Position& context)
+      -> std::expected<Move, ParseError>;
 
     constexpr auto to_string(MoveFormat format) const -> std::string {
       const bool classical = format == MoveFormat::classical;

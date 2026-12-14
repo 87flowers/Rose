@@ -58,6 +58,7 @@ namespace rose {
     invalid_board,
     too_many_kings,
     too_many_pieces,
+    inconsistency,
   };
 
   struct Color {
@@ -147,6 +148,10 @@ namespace rose {
       return raw & 0b100;
     }
 
+    constexpr auto is_valid_promo() const -> bool {
+      return raw >= Underlying::n;
+    }
+
     static constexpr auto parse(char ch) -> std::optional<std::tuple<PieceType, Color>> {
       switch (ch) {
       case 'P':
@@ -208,6 +213,8 @@ struct fmt::formatter<rose::ParseError, char> {
       return fmt::format_to(ctx.out(), "Too Many Kings");
     case rose::ParseError::too_many_pieces:
       return fmt::format_to(ctx.out(), "Too Many Pieces");
+    case rose::ParseError::inconsistency:
+      return fmt::format_to(ctx.out(), "Inconsistency");
     }
     std::unreachable();
   }
