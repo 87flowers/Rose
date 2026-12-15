@@ -108,8 +108,7 @@ namespace rose {
       safe_remaining_ms = std::min(safe_remaining_ms, movetime_ms);
     }
 
-    const auto hard_limit =
-      std::min<time::Milliseconds>(safe_remaining_ms / movestogo * 8_z + increment_ms * 777_z / 1024, safe_remaining_ms);
+    const auto hard_limit = std::min<time::Milliseconds>(safe_remaining_ms / movestogo * 8_z + increment_ms * 777_z / 1024, safe_remaining_ms);
     const auto soft_limit = std::min<time::Milliseconds>(safe_remaining_ms / movestogo + increment_ms * 768_z / 1024, safe_remaining_ms);
 
     return {hard_limit, soft_limit};
@@ -313,8 +312,8 @@ namespace rose {
         const f64 best_move_instability = 1.0 + 2.2634_z * best_move_changes / static_cast<f64>(m_shared.stats.size());
 
         const f32 time_multiplier = std::max(2.0023_z - 1.6810_z * best_move_nodes / total_nodes, 0.5119_z) *
-                                    std::max(1.0 - pv_stability * 0.0520_z, 0.6688_z) *
-                                    std::max(1.0 - score_stability * 0.0471_z, 0.6960_z) * best_move_instability;
+                                    std::max(1.0 - pv_stability * 0.0520_z, 0.6688_z) * std::max(1.0 - score_stability * 0.0471_z, 0.6960_z) *
+                                    best_move_instability;
 
         best_move_changes *= 0.5;
 
@@ -518,6 +517,10 @@ namespace rose {
       if (singular_score >= singular_beta && singular_beta >= beta) {
         return singular_beta;
       }
+      // Soft Multicut
+      else if (expected != NodeType::pv && singular_score >= singular_beta && singular_score >= beta) {
+        return singular_score;
+      }
 
       if (singular_score < singular_beta) {
         // Single extension
@@ -565,8 +568,7 @@ namespace rose {
       if (!score::is_loss(best_score) && !is_in_check && !is_root) {
         // Late Move Pruning
         if (!mv.is_noisy() && searched_moves >= i64 {4484_z + 1005_z * depth * depth} *
-                                                  (552_z + 531_z * improving + 362_z * (expected == NodeType::pv)) /
-                                                  (1024 * 1024)) {
+                                                  (552_z + 531_z * improving + 362_z * (expected == NodeType::pv)) / (1024 * 1024)) {
           moves.skip_quiet();
           continue;
         }
