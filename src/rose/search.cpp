@@ -515,9 +515,9 @@ namespace rose {
 
       // Multicut
       if (singular_score >= singular_beta && singular_beta >= beta) {
-        return singular_score;
+        return singular_beta;
       } else if (expected != NodeType::pv && singular_score >= singular_beta && singular_score >= beta && !score::is_theoretical(singular_score)) {
-        return singular_score;
+        return beta;
       }
 
       if (singular_score < singular_beta) {
