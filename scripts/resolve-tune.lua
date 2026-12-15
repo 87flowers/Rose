@@ -38,3 +38,4 @@ end
 
 do_file("src/rose/search.cpp")
 do_file("src/rose/move_picker.cpp")
+do_file("src/rose/see.hpp")

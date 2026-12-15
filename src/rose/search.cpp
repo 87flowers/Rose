@@ -108,8 +108,9 @@ namespace rose {
       safe_remaining_ms = std::min(safe_remaining_ms, movetime_ms);
     }
 
-    const auto hard_limit = std::min<time::Milliseconds>(safe_remaining_ms / movestogo * 7_z + increment_ms * 3 / 4, safe_remaining_ms);
-    const auto soft_limit = std::min<time::Milliseconds>(safe_remaining_ms / movestogo + increment_ms * 3 / 4, safe_remaining_ms);
+    const auto hard_limit =
+      std::min<time::Milliseconds>(safe_remaining_ms / movestogo * 8_z + increment_ms * 777_z / 1024, safe_remaining_ms);
+    const auto soft_limit = std::min<time::Milliseconds>(safe_remaining_ms / movestogo + increment_ms * 768_z / 1024, safe_remaining_ms);
 
     return {hard_limit, soft_limit};
   }
@@ -248,7 +249,7 @@ namespace rose {
       Line pv {};
       Score alpha = -score::infinity;
       Score beta = score::infinity;
-      Score delta = 17_z;
+      Score delta = 18_z;
       Score score = score::none;
 
       if (depth >= 4) {
@@ -291,7 +292,7 @@ namespace rose {
 
       if (last_pv.first_move() != pv.first_move())
         pv_last_unstable = depth;
-      if (std::abs(last_score - score) >= 28_z)
+      if (std::abs(last_score - score) >= 30_z)
         score_last_unstable = depth;
 
       if (last_depth >= 1 && last_pv.first_move() != pv.first_move())
@@ -309,11 +310,11 @@ namespace rose {
         const i32 pv_stability = depth - pv_last_unstable;
         const i32 score_stability = depth - score_last_unstable;
 
-        const f64 best_move_instability = 1.0 + 2.2_z * best_move_changes / static_cast<f64>(m_shared.stats.size());
+        const f64 best_move_instability = 1.0 + 2.2634_z * best_move_changes / static_cast<f64>(m_shared.stats.size());
 
-        const f32 time_multiplier = std::max(2.0_z - 1.5_z * best_move_nodes / total_nodes, 0.5_z) *
-                                    std::max(1.0 - pv_stability * 0.05116902193882232_z, 0.592028611604442_z) *
-                                    std::max(1.0 - score_stability * 0.04828987665300888_z, 0.667434450591335_z) * best_move_instability;
+        const f32 time_multiplier = std::max(2.0023_z - 1.6810_z * best_move_nodes / total_nodes, 0.5119_z) *
+                                    std::max(1.0 - pv_stability * 0.0520_z, 0.6688_z) *
+                                    std::max(1.0 - score_stability * 0.0471_z, 0.6960_z) * best_move_instability;
 
         best_move_changes *= 0.5;
 
@@ -432,12 +433,12 @@ namespace rose {
       }
 
       // Reverse Futility Pruning
-      if (depth <= 15 && static_eval - 59_z * depth - 4_z * depth * depth >= beta) {
+      if (depth <= 15 && static_eval - 60_z * depth - 4_z * depth * depth >= beta) {
         return static_eval;
       }
 
       // Razoring
-      if (depth <= 4 && static_eval + 548_z * depth < alpha) {
+      if (depth <= 4 && static_eval + 525_z * depth < alpha) {
         const Score razor_score = qsearch<expected.narrow()>(ctrl, position, pv, alpha, beta, ss, ply);
         if (razor_score <= alpha) {
           return razor_score;
@@ -447,7 +448,7 @@ namespace rose {
       // Null move reductions
       const bool only_pawns = position.has_only<PieceType::k, PieceType::p>(stm);
       if (depth >= 4 && !m_in_null_move_search && m_nmr_ply != ply && !only_pawns && ss[-1].move.is_some() && static_eval >= beta) {
-        const i32 reduction = (4754_z + depth * 344_z + improving * 768_z) / 1024;
+        const i32 reduction = (5008_z + depth * 344_z + improving * 733_z) / 1024;
 
         const Position null_position = make_null_move(ss, position);
         m_in_null_move_search = true;
@@ -473,7 +474,7 @@ namespace rose {
     }
 
     // TT Probcut
-    const Score probcut_beta = beta + 420_z;
+    const Score probcut_beta = beta + 389_z;
     if (!is_root && expected == NodeType::all && tte.bound == NodeType::cut && !excluded && hint_move.is_noisy() && tte.depth >= depth - 3 &&
         tte.score >= probcut_beta && !score::is_theoretical(beta) && !score::is_theoretical(tte.score)) {
       return probcut_beta;
@@ -481,7 +482,7 @@ namespace rose {
 
     // Internal iterative deepening
     if (!is_root && expected == NodeType::pv && depth >= 8 && hint_move.is_none() && !excluded) {
-      const i32 iid_depth = (794_z * depth - 1525_z) / 1024;
+      const i32 iid_depth = (801_z * depth - 1597_z) / 1024;
 
       m_iid_iteration++;
       search<NodeType::pv>(ctrl, position, pv, alpha, beta, ss, ply, iid_depth);
@@ -522,7 +523,7 @@ namespace rose {
         // Single extension
         extension = 1;
         // Double extension
-        extension += expected != NodeType::pv && singular_score <= singular_beta - 21_z;
+        extension += expected != NodeType::pv && singular_score <= singular_beta - 20_z;
         // Triple extension
         extension += expected != NodeType::pv && singular_score <= singular_beta - 131_z;
       }
@@ -563,31 +564,32 @@ namespace rose {
 
       if (!score::is_loss(best_score) && !is_in_check && !is_root) {
         // Late Move Pruning
-        if (!mv.is_noisy() && searched_moves >= i64 {4415_z + 953_z * depth * depth} *
-                                                  (526_z + 550_z * improving + 356_z * (expected == NodeType::pv)) / (1024 * 1024)) {
+        if (!mv.is_noisy() && searched_moves >= i64 {4484_z + 1005_z * depth * depth} *
+                                                  (552_z + 531_z * improving + 362_z * (expected == NodeType::pv)) /
+                                                  (1024 * 1024)) {
           moves.skip_quiet();
           continue;
         }
 
         // Futility Pruning
-        if (!mv.is_noisy() && depth <= 6 && std::abs(alpha) < 2000 && static_eval + 267_z + depth * 104_z <= alpha) {
+        if (!mv.is_noisy() && depth <= 6 && std::abs(alpha) < 2000 && static_eval + 287_z + depth * 101_z <= alpha) {
           moves.skip_quiet();
           continue;
         }
 
         // History Pruning
-        if (!mv.is_noisy() && depth <= 4 && history < -1007_z * depth * depth) {
+        if (!mv.is_noisy() && depth <= 4 && history < -1022_z * depth * depth) {
           moves.skip_quiet();
           continue;
         }
 
         // Quiet SEE Pruning
-        if (!mv.is_noisy() && depth <= 11 && !see::see(position, mv, 32_z - 49_z * depth - 34_z * history / 1024)) {
+        if (!mv.is_noisy() && depth <= 11 && !see::see(position, mv, 34_z - 45_z * depth - 38_z * history / 1024)) {
           continue;
         }
 
         // Noisy SEE Pruning
-        if (mv.is_noisy() && depth <= 11 && !see::see(position, mv, -73_z * depth)) {
+        if (mv.is_noisy() && depth <= 11 && !see::see(position, mv, -78_z * depth)) {
           continue;
         }
       }
@@ -613,14 +615,14 @@ namespace rose {
         i32 reduction;
 
         if (mv.is_noisy()) {
-          reduction = 1021_z + 180_z * log2_depth * log2_searched_moves;
+          reduction = 1032_z + 170_z * log2_depth * log2_searched_moves;
         } else {
-          reduction = 2255_z + 214_z * log2_depth * log2_searched_moves;
+          reduction = 2290_z + 186_z * log2_depth * log2_searched_moves;
         }
-        reduction -= 970_z * (expected == NodeType::pv);
-        reduction -= 132_z * history / 1024;
-        reduction += 937_z * (expected == NodeType::cut);
-        reduction -= 844_z * child_position.is_in_check();
+        reduction -= 967_z * (expected == NodeType::pv);
+        reduction -= 146_z * history / 1024;
+        reduction += 961_z * (expected == NodeType::cut);
+        reduction -= 871_z * child_position.is_in_check();
 
         const i32 lmr_depth = std::min(std::max(new_depth - reduction / 1024, 0), new_depth) + (expected == NodeType::pv);
 
@@ -631,15 +633,15 @@ namespace rose {
         if (score > alpha && lmr_depth < new_depth) {
           i32 research_depth = new_depth;
           if (!is_root) {
-            research_depth += score > best_score + 64;
+            research_depth += score > best_score + 64_z;
           }
 
           score = -search<expected.next()>(ctrl, child_position, child_pv, -alpha - 1, -alpha, ss + 1, ply + 1, research_depth);
 
           // Post-LMR continuation history update
           if (!mv.is_noisy() && (score <= alpha || score >= beta)) {
-            const i32 cont_bonus = std::min(163_z * depth - 74_z, 1529_z);
-            const i32 cont_malus = std::min(78_z * depth - 29_z, 1073_z);
+            const i32 cont_bonus = std::min(168_z * depth - 70_z, 1522_z);
+            const i32 cont_malus = std::min(78_z * depth - 27_z, 1131_z);
 
             for (i32 i : conthists_indexes)
               if (ss[-i].conthist)
@@ -700,14 +702,14 @@ namespace rose {
     }
 
     if (best_move.is_some()) {
-      const i32 noisy_bonus = std::min(153_z * depth - 76_z, 1614_z);
-      const i32 noisy_malus = std::min(65_z * depth - 28_z, 944_z);
+      const i32 noisy_bonus = std::min(150_z * depth - 72_z, 1622_z);
+      const i32 noisy_malus = std::min(67_z * depth - 26_z, 902_z);
 
-      const i32 quiet_bonus = std::min(164_z * depth - 87_z, 1705_z);
-      const i32 quiet_malus = std::min(83_z * depth - 28_z, 897_z);
+      const i32 quiet_bonus = std::min(143_z * depth - 91_z, 1674_z);
+      const i32 quiet_malus = std::min(86_z * depth - 27_z, 930_z);
 
-      const i32 cont_bonus = std::min(137_z * depth - 74_z, 1463_z);
-      const i32 cont_malus = std::min(98_z * depth - 34_z, 1123_z);
+      const i32 cont_bonus = std::min(118_z * depth - 72_z, 1531_z);
+      const i32 cont_malus = std::min(107_z * depth - 34_z, 1088_z);
 
       if (best_move.is_noisy()) {
         m_sd.noisy_history.update(stm, position.ptype_at(best_move.from()), best_move, noisy_bonus);
@@ -856,7 +858,7 @@ namespace rose {
           continue;
 
         // QS Futility Pruning
-        const Score futility = static_eval + 167_z;
+        const Score futility = static_eval + 182_z;
         if (futility <= alpha && !see::see(position, mv, 1)) {
           best_score = std::max(best_score, futility);
           continue;
@@ -910,9 +912,9 @@ namespace rose {
   template<eval::concepts::State Evaluation>
   auto Search<Evaluation>::eval(const Position& position) -> Score {
     const Score base_eval = m_evaluation.evaluate(position);
-    const i32 phase = 16_z * position.piece_count<PieceType::n>() + 16_z * position.piece_count<PieceType::b>() +
-                      24_z * position.piece_count<PieceType::r>() + 32_z * position.piece_count<PieceType::q>();
-    return base_eval * (912_z + phase) / 1024;
+    const i32 phase = 16_z * position.piece_count<PieceType::n>() + 18_z * position.piece_count<PieceType::b>() +
+                      24_z * position.piece_count<PieceType::r>() + 33_z * position.piece_count<PieceType::q>();
+    return base_eval * (906_z + phase) / 1024;
   }
 
   template<eval::concepts::State Evaluation>

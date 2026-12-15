@@ -52,3 +52,4 @@ end
 
 do_file("src/rose/search.cpp", "search")
 do_file("src/rose/move_picker.cpp", "mp")
+do_file("src/rose/see.hpp", "see")
