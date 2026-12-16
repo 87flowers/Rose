@@ -108,8 +108,7 @@ namespace rose {
       safe_remaining_ms = std::min(safe_remaining_ms, movetime_ms);
     }
 
-    const auto hard_limit =
-      std::min<time::Milliseconds>(safe_remaining_ms / movestogo * 8_z + increment_ms * 777_z / 1024, safe_remaining_ms);
+    const auto hard_limit = std::min<time::Milliseconds>(safe_remaining_ms / movestogo * 8_z + increment_ms * 777_z / 1024, safe_remaining_ms);
     const auto soft_limit = std::min<time::Milliseconds>(safe_remaining_ms / movestogo + increment_ms * 768_z / 1024, safe_remaining_ms);
 
     return {hard_limit, soft_limit};
@@ -313,8 +312,8 @@ namespace rose {
         const f64 best_move_instability = 1.0 + 2.2634_z * best_move_changes / static_cast<f64>(m_shared.stats.size());
 
         const f32 time_multiplier = std::max(2.0023_z - 1.6810_z * best_move_nodes / total_nodes, 0.5119_z) *
-                                    std::max(1.0 - pv_stability * 0.0520_z, 0.6688_z) *
-                                    std::max(1.0 - score_stability * 0.0471_z, 0.6960_z) * best_move_instability;
+                                    std::max(1.0 - pv_stability * 0.0520_z, 0.6688_z) * std::max(1.0 - score_stability * 0.0471_z, 0.6960_z) *
+                                    best_move_instability;
 
         best_move_changes *= 0.5;
 
@@ -380,6 +379,7 @@ namespace rose {
     const bool is_in_check = position.is_in_check();
     const Color stm = position.stm();
     const Bitboard enemy_threatened = position.attack_table(!stm).bitboard_any();
+    ss->enemy_threatened = enemy_threatened;
 
     const tt::LookupResult tte = tt_load();
     Move hint_move = tte.move;
@@ -565,8 +565,7 @@ namespace rose {
       if (!score::is_loss(best_score) && !is_in_check && !is_root) {
         // Late Move Pruning
         if (!mv.is_noisy() && searched_moves >= i64 {4484_z + 1005_z * depth * depth} *
-                                                  (552_z + 531_z * improving + 362_z * (expected == NodeType::pv)) /
-                                                  (1024 * 1024)) {
+                                                  (552_z + 531_z * improving + 362_z * (expected == NodeType::pv)) / (1024 * 1024)) {
           moves.skip_quiet();
           continue;
         }
@@ -728,6 +727,14 @@ namespace rose {
               ss[-i].conthist->update(stm, position.ptype_at(quiet.from()), quiet, -cont_malus);
         }
       }
+    }
+
+    // Prior CounterMove
+    if (!is_root && !excluded && actual_node_type == NodeType::all && ss[-1].move.is_quiet()) {
+      const i32 pcm_bonus = std::min(143_z * depth - 91_z, 1674_z);
+      const i32 pcm_malus = std::min(86_z * depth - 27_z, 930_z);
+
+      m_sd.quiet_history.update(!stm, ss[-1].enemy_threatened, ss[-1].move, pcm_bonus);
     }
 
     if (!excluded) {
