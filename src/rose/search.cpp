@@ -494,6 +494,8 @@ namespace rose {
       const auto iid_tte = tt_load();
       if (m_iid_iteration > 0 && iid_tte.depth >= depth)
         return iid_tte.score;
+
+      depth -= iid_tte.move != hint_move;
     }
 
     // Internal iterative reductions
