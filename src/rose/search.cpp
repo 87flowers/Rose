@@ -519,7 +519,7 @@ namespace rose {
           return singular_beta;
         }
         if (expected != NodeType::pv && singular_score >= beta && !score::is_theoretical(singular_score)) {
-          return singular_score;
+          return beta;
         }
       }
 
