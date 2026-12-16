@@ -731,8 +731,7 @@ namespace rose {
 
     // Prior CounterMove
     if (!is_root && !excluded && actual_node_type == NodeType::all && ss[-1].move.is_quiet()) {
-      const i32 pcm_bonus = std::min(143_z * depth - 91_z, 1674_z);
-      const i32 pcm_malus = std::min(86_z * depth - 27_z, 930_z);
+      const i32 pcm_bonus = std::min(64_z * depth - 40_z, 830_z);
 
       m_sd.quiet_history.update(!stm, ss[-1].enemy_threatened, ss[-1].move, pcm_bonus);
     }
