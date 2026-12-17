@@ -434,7 +434,7 @@ namespace rose {
       }
 
       // Reverse Futility Pruning
-      if (depth <= 15 && static_eval - 60_z * depth - 4_z * depth * depth >= beta) {
+      if (depth <= 15 && static_eval - 60_z * depth - 4_z * depth * depth + 32_z * improving >= beta) {
         return static_eval;
       }
 
