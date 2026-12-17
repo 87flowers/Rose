@@ -313,7 +313,7 @@ namespace rose {
         const f64 pv_stability = std::max(1.0 - (depth - pv_last_unstable) * 0.0520_z, 0.6688_z);
         const f64 score_stability = std::max(1.0 - (depth - score_last_unstable) * 0.0471_z, 0.6960_z);
         const f64 best_move_instability = 1.0 + 2.2634_z * best_move_changes / static_cast<f64>(m_shared.stats.size());
-        const f64 score_trend = std::clamp(1.00_z + 0.05_z * score_diff, 0.75_z, 1.5_z);
+        const f64 score_trend = std::clamp(0.8_z + 0.05_z * score_diff, 0.75_z, 1.5_z);
 
         const f32 time_multiplier = best_move_tree_size * pv_stability * score_stability * best_move_instability * score_trend;
 
