@@ -746,7 +746,7 @@ namespace rose {
               return false;
             }
           }()) {
-        const i32 bonus = (best_score - static_eval) * depth / 4;
+        const i32 bonus = (best_score - static_eval) * depth * 256_z / 1024;
         m_sd.pawn_correction_history.update(stm, m_hash_stack.back().pawn(), bonus);
         m_sd.non_pawn_correction_history[Color::white].update(stm, m_hash_stack.back().non_pawn(Color::white), bonus);
         m_sd.non_pawn_correction_history[Color::black].update(stm, m_hash_stack.back().non_pawn(Color::black), bonus);
