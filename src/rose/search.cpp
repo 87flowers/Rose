@@ -241,6 +241,7 @@ namespace rose {
     i32 pv_last_unstable = 0;
     i32 score_last_unstable = 0;
     f64 best_move_changes = 0.0;
+    i32 score_diff = 0;
 
     for (i32 depth = 1; depth < max_depth; depth++) {
       m_seldepth = 0;
@@ -294,6 +295,8 @@ namespace rose {
       if (std::abs(last_score - score) >= 30_z)
         score_last_unstable = depth;
 
+      if (last_depth >= 1)
+        score_diff = last_score - score;
       if (last_depth >= 1 && last_pv.first_move() != pv.first_move())
         best_move_changes += 1.0;
 
@@ -306,14 +309,13 @@ namespace rose {
         const f64 best_move_nodes = find_root_move(pv.first_move()).nodes;
         const f64 total_nodes = stats().nodes.load(std::memory_order_relaxed);
 
-        const i32 pv_stability = depth - pv_last_unstable;
-        const i32 score_stability = depth - score_last_unstable;
-
+        const f64 best_move_tree_size = std::max(2.0023_z - 1.6810_z * best_move_nodes / total_nodes, 0.5119_z);
+        const f64 pv_stability = std::max(1.0 - (depth - pv_last_unstable) * 0.0520_z, 0.6688_z);
+        const f64 score_stability = std::max(1.0 - (depth - score_last_unstable) * 0.0471_z, 0.6960_z);
         const f64 best_move_instability = 1.0 + 2.2634_z * best_move_changes / static_cast<f64>(m_shared.stats.size());
+        const f64 score_trend = std::clamp(1.00_z + 0.05_z * score_diff, 0.75_z, 1.5_z);
 
-        const f32 time_multiplier = std::max(2.0023_z - 1.6810_z * best_move_nodes / total_nodes, 0.5119_z) *
-                                    std::max(1.0 - pv_stability * 0.0520_z, 0.6688_z) * std::max(1.0 - score_stability * 0.0471_z, 0.6960_z) *
-                                    best_move_instability;
+        const f32 time_multiplier = best_move_tree_size * pv_stability * score_stability * best_move_instability * score_trend;
 
         best_move_changes *= 0.5;
 
