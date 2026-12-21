@@ -460,16 +460,19 @@ namespace rose {
         if (m_shared.stopping)
           return 0;
 
-        if (null_score >= beta) {
-          if (m_nmr_ply.has_value()) {
-            return null_score;
-          } else {
-            m_nmr_ply = ply;
-            const Score score = search<expected>(ctrl, position, pv, alpha, beta, ss, ply, depth / 2);
-            m_nmr_ply = std::nullopt;
-            if (score >= beta)
-              return score;
-          }
+        if (null_score >= beta && m_nmr_ply.has_value())
+          return null_score;
+
+        if (null_score >= beta - 64_z) {
+          const i32 margin = null_score - beta;
+          const i32 nmr_reduction = std::clamp((16_z * margin + 128_z) * depth / 1024, 1, depth / 2);
+
+          m_nmr_ply = ply;
+          const Score score = search<expected>(ctrl, position, pv, alpha, beta, ss, ply, depth - nmr_reduction);
+          m_nmr_ply = std::nullopt;
+
+          if (score >= beta)
+            return score;
         }
       }
     }
