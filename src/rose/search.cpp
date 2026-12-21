@@ -460,9 +460,6 @@ namespace rose {
         if (m_shared.stopping)
           return 0;
 
-        if (null_score >= beta && m_nmr_ply.has_value())
-          return null_score;
-
         if (null_score >= beta - 64_z) {
           const i32 margin = null_score - beta;
           const i32 nmr_reduction = std::clamp((16_z * margin + 128_z) * depth / 1024, 1, depth / 2);
