@@ -422,6 +422,8 @@ namespace rose {
     }();
     ss->static_eval = static_eval;
 
+    const i32 abs_correction = std::abs(correction.value_or(0));
+
     const bool improving = is_in_check                       ? false :
                            ss[-2].static_eval != score::none ? static_eval > ss[-2].static_eval :
                            ss[-4].static_eval != score::none ? static_eval > ss[-4].static_eval :
@@ -434,7 +436,7 @@ namespace rose {
       }
 
       // Reverse Futility Pruning
-      if (depth <= 15 && static_eval - 60_z * depth - 4_z * depth * depth >= beta) {
+      if (depth <= 15 && static_eval - 60_z * depth - 4_z * depth * depth + abs_correction * 256_z / 1048576 >= beta) {
         return static_eval;
       }
 
