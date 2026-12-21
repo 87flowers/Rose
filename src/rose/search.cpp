@@ -381,6 +381,7 @@ namespace rose {
     const bool is_in_check = position.is_in_check();
     const Color stm = position.stm();
     const Bitboard enemy_threatened = position.attack_table(!stm).bitboard_any();
+    const Bitboard enemy_threatening = position.attack_table(stm).bitboard_any();
 
     const tt::LookupResult tte = tt_load();
     Move hint_move = tte.move;
@@ -434,7 +435,7 @@ namespace rose {
       }
 
       // Reverse Futility Pruning
-      if (depth <= 15 && static_eval - 60_z * depth - 4_z * depth * depth >= beta) {
+      if (depth <= 15 && static_eval - 60_z * depth - 4_z * depth * depth + 32_z * enemy_threatening.is_empty() - 16_z >= beta) {
         return static_eval;
       }
 
