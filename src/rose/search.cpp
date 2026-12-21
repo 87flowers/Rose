@@ -467,9 +467,10 @@ namespace rose {
           const i32 margin = null_score - beta;
           const i32 nmr_reduction = std::clamp((16_z * margin + 128_z) * depth / 1024, 1, depth / 2);
 
+          const auto old_nmr_ply = m_nmr_ply;
           m_nmr_ply = ply;
           const Score score = search<expected>(ctrl, position, pv, alpha, beta, ss, ply, depth - nmr_reduction);
-          m_nmr_ply = std::nullopt;
+          m_nmr_ply = old_nmr_ply;
 
           if (score >= beta)
             return score;
