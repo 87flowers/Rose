@@ -508,7 +508,8 @@ namespace rose {
 
     // Singular Extensions
     i32 extension = 0;
-    if (!is_root && depth >= 7 && hint_move.is_some() && !excluded && tte.depth >= depth - 3 && tte.bound.is_pv_or_cut()) {
+    if (!is_root && depth >= 7 && hint_move.is_some() && !excluded && tte.depth >= depth - 3 && tte.bound.is_pv_or_cut() &&
+        !score::is_theoretical(tte.score)) {
       const Score singular_beta = std::max(score::min_score, tte.score - 2 * depth);
       const i32 singular_depth = depth / 2;
 
