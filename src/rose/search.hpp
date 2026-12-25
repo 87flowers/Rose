@@ -111,6 +111,7 @@ namespace rose {
     ContinuationHistory continuation_history;
     HashCorrectionHistory pawn_correction_history;
     std::array<HashCorrectionHistory, Color::count> non_pawn_correction_history;
+    HashCorrectionHistory continuation_correction_history;
 
     auto reset() -> void {
       quiet_history.reset();
@@ -119,6 +120,7 @@ namespace rose {
       pawn_correction_history.reset();
       for (HashCorrectionHistory& h : non_pawn_correction_history)
         h.reset();
+      continuation_correction_history.reset();
     }
   };
 
@@ -205,6 +207,8 @@ namespace rose {
     auto eval(const Position& position) -> Score;
     auto eval_correction(const Position& position) -> i32;
     auto correct_eval(const Position& position, Score raw_static_eval, i32 correction) -> Score;
+
+    auto sequence_hash(i32 offset) -> u64;
 
     auto tt_load() -> tt::LookupResult;
     auto tt_store(tt::LookupResult lr) -> void;
