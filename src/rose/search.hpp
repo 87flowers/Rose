@@ -120,6 +120,7 @@ namespace rose {
       pawn_correction_history.reset();
       for (HashCorrectionHistory& h : non_pawn_correction_history)
         h.reset();
+      continuation_correction_history.reset();
     }
   };
 
