@@ -24,7 +24,7 @@ You can get a speed comparison by running `bench` on each downloaded executable.
 
 | Version         | [COPE DFRC][cope-dfrc] | [COPE Rapid][cope-rapid] | [COPE Bullet][cope-bullet] | [CCRL FRC][ccrl-frc] | [CCRL 40/15][ccrl-4015] |
 |:---------------:|:----------------------:|:------------------------:|:--------------------------:|:--------------------:|:-----------------------:|
-| [1.1.0][v1-1-0] | 3608                   | 3526                     | 3532                       |                      |                         |
+| [1.1.0][v1-1-0] | 3608                   | 3526                     | 3532                       | 3893                 |                         |
 | [1.0.1][v1-0-1] | 3530                   | 3500                     | 3467                       | 3793                 | 3464                    |
 
 [cope-dfrc]: https://cope-chess.live/ratings/dfrc-all-round-rapid
