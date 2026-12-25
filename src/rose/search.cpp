@@ -751,7 +751,7 @@ namespace rose {
         m_sd.non_pawn_correction_history[Color::white].update(stm, m_hash_stack.back().non_pawn(Color::white), bonus);
         m_sd.non_pawn_correction_history[Color::black].update(stm, m_hash_stack.back().non_pawn(Color::black), bonus);
         m_sd.continuation_correction_history.update(stm, sequence_hash(2), bonus);
-        m_sd.continuation_correction_history.update(stm, move_hash(1) ^ move_hash(3), bonus);
+        m_sd.continuation_correction_history.update(stm, move_hash(1) ^ move_hash(4), bonus);
       }
 
       tt_store(tt::LookupResult {
@@ -932,7 +932,7 @@ namespace rose {
            m_sd.non_pawn_correction_history[Color::white].get(position.stm(), m_hash_stack.back().non_pawn(Color::white)) +
            m_sd.non_pawn_correction_history[Color::black].get(position.stm(), m_hash_stack.back().non_pawn(Color::black)) +
            m_sd.continuation_correction_history.get(position.stm(), sequence_hash(2)) +
-           m_sd.continuation_correction_history.get(position.stm(), move_hash(1) ^ move_hash(3));
+           m_sd.continuation_correction_history.get(position.stm(), move_hash(1) ^ move_hash(4));
   }
 
   template<eval::concepts::State Evaluation>
