@@ -750,6 +750,7 @@ namespace rose {
         m_sd.pawn_correction_history.update(stm, m_hash_stack.back().pawn(), bonus);
         m_sd.non_pawn_correction_history[Color::white].update(stm, m_hash_stack.back().non_pawn(Color::white), bonus);
         m_sd.non_pawn_correction_history[Color::black].update(stm, m_hash_stack.back().non_pawn(Color::black), bonus);
+        m_sd.continuation_correction_history.update(stm, sequence_hash(2), bonus);
       }
 
       tt_store(tt::LookupResult {
@@ -928,12 +929,19 @@ namespace rose {
   auto Search<Evaluation>::eval_correction(const Position& position) -> i32 {
     return m_sd.pawn_correction_history.get(position.stm(), m_hash_stack.back().pawn()) +
            m_sd.non_pawn_correction_history[Color::white].get(position.stm(), m_hash_stack.back().non_pawn(Color::white)) +
-           m_sd.non_pawn_correction_history[Color::black].get(position.stm(), m_hash_stack.back().non_pawn(Color::black));
+           m_sd.non_pawn_correction_history[Color::black].get(position.stm(), m_hash_stack.back().non_pawn(Color::black)) +
+           m_sd.continuation_correction_history.get(position.stm(), sequence_hash(2));
   }
 
   template<eval::concepts::State Evaluation>
   auto Search<Evaluation>::correct_eval(const Position& position, Score raw_static_eval, i32 correction) -> Score {
     return score::clamp_normal(raw_static_eval + correction / 64);
+  }
+
+  template<eval::concepts::State Evaluation>
+  auto Search<Evaluation>::sequence_hash(i32 offset) -> u64 {
+    const usize index = std::max<i32>(static_cast<i32>(m_hash_stack.size()) - 1 - offset, 0);
+    return m_hash_stack[index].full() ^ m_hash_stack.back().full();
   }
 
   template<eval::concepts::State Evaluation>
