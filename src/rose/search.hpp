@@ -208,6 +208,7 @@ namespace rose {
     auto eval_correction(const Position& position) -> i32;
     auto correct_eval(const Position& position, Score raw_static_eval, i32 correction) -> Score;
 
+    auto move_hash(i32 offset) -> u64;
     auto sequence_hash(i32 offset) -> u64;
 
     auto tt_load() -> tt::LookupResult;
