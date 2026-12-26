@@ -42,7 +42,7 @@ Building requires Make and a C++26 compiler. Clang is the recommended compiler, 
 
 Run the command
 ```
-make
+make -j rose
 ```
 in the root directory to build a `./rose` executable. The current network will be automatically downloaded.
 
