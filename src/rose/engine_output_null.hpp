@@ -16,6 +16,10 @@ namespace rose {
     auto bestmove(Move m) -> void override {
       rose_unused(m);
     }
+
+    auto complain_about_tt_resize(time::Duration lost_time) -> void override {
+      rose_unused(lost_time);
+    }
   };
 
 }  // namespace rose

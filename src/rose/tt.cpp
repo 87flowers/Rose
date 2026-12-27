@@ -31,8 +31,11 @@ namespace rose::tt {
 
 #endif
 
-  auto TT::clear() -> void {
-    std::memset(m_table.get(), 0, m_count * sizeof(Bucket));
+  auto TT::clear_shard(usize thread_index, usize thread_count) -> void {
+    const usize buckets_per_shard = (m_count + thread_count - 1) / thread_count;
+    const usize start = std::min(buckets_per_shard * thread_index, m_count);
+    const usize end = std::min(start + buckets_per_shard, m_count);
+    std::memset(m_table.get() + start, 0, (end - start) * sizeof(Bucket));
   }
 
   auto TT::load(Hash hash, int ply) const -> LookupResult {

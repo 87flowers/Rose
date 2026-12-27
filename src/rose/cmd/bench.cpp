@@ -22,6 +22,9 @@ namespace rose::bench {
 
     auto bestmove(Move) -> void override {
     }
+
+    auto complain_about_tt_resize(time::Duration) -> void override {
+    }
   };
 
   static constexpr int bench_depth = 14;
@@ -71,7 +74,8 @@ namespace rose::bench {
   auto run() -> void {
     Engine engine;
 
-    engine.wait();
+    engine.isready();
+    engine.reset();
 
     dbg::clear();
 

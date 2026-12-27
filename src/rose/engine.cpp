@@ -8,6 +8,7 @@
 #include "rose/search.hpp"
 #include "rose/tt.hpp"
 #include "rose/util/assert.hpp"
+#include "rose/util/time.hpp"
 
 #include <memory>
 
@@ -28,6 +29,7 @@ namespace rose {
 
   auto Engine::reset() -> void {
     wait();
+
     m_shared->reset();
     for (const auto& search : m_searches)
       search->reset();
@@ -35,12 +37,17 @@ namespace rose {
 
   auto Engine::set_hash_size(int mb) -> void {
     rose_assert(mb > 0);
+
+    wait();
+
     m_tt_size = mb;
-    m_shared->set_hash_size(mb);
+    m_shared->transposition_table.hint_resize(static_cast<usize>(mb));
   }
 
   auto Engine::set_thread_count(int thread_count) -> void {
     rose_assert(thread_count > 0);
+
+    // Wait not required due to send_quit below.
 
     if (m_shared) {
       m_shared->stop();
@@ -58,11 +65,16 @@ namespace rose {
 
   auto Engine::set_output(std::shared_ptr<EngineOutput> output) -> void {
     wait();
+
     m_output = output;
-    m_shared->set_output(output);
+    m_shared->output = output;
   }
 
   auto Engine::run_search(time::TimePoint start_time, const SearchLimit& limits, const Game& g) -> void {
+    if (!m_shared->transposition_table.ensure_correct_size()) {
+      m_shared->send_clear_hash();
+      m_output->complain_about_tt_resize(time::Clock::now() - start_time);
+    }
     m_shared->send_go(start_time, limits, g);
   }
 
@@ -70,6 +82,12 @@ namespace rose {
     m_shared->send_raw_eval(g);
     wait();
     return m_shared->final_score.load();
+  }
+
+  auto Engine::isready() -> void {
+    m_shared->send_ping();
+    if (!m_shared->transposition_table.ensure_correct_size())
+      m_shared->send_clear_hash();
   }
 
   auto Engine::wait() -> void {

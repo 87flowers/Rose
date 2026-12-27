@@ -5,6 +5,7 @@
 #include "rose/move.hpp"
 #include "rose/score.hpp"
 
+#include <chrono>
 #include <cstdio>
 #include <fmt/format.h>
 
@@ -37,6 +38,12 @@ namespace rose {
 
     auto bestmove(Move m) -> void override {
       fmt::print("bestmove {}\n", m.to_string(format));
+      std::fflush(stdout);
+    }
+
+    auto complain_about_tt_resize(time::Duration lost_time) -> void override {
+      fmt::print("info string No isready or ucinewgame before go; {} ms lost to Hash initialization\n",
+                 time::cast<std::chrono::milliseconds>(lost_time).count());
       std::fflush(stdout);
     }
   };

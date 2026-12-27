@@ -156,21 +156,30 @@ namespace rose::tt {
     int m_age = 0;
     usize m_count;
     std::unique_ptr<Bucket, decltype(&table_free)> m_table;
+    usize m_desired_count;
 
   public:
     explicit TT(usize mb) :
-        m_count {mb_to_count(mb)},
-        m_table {table_alloc(m_count), &table_free} {
-      clear();
+        m_count {0},
+        m_table {nullptr, &table_free},
+        m_desired_count {mb_to_count(mb)} {
     }
 
-    auto resize(usize mb) -> void {
-      m_count = mb_to_count(mb);
+    auto hint_resize(usize mb) -> void {
+      m_desired_count = mb_to_count(mb);
+    }
+
+    // Must be called before using the TT.
+    auto ensure_correct_size() -> bool {
+      if (m_count == m_desired_count)
+        return true;
+
+      m_count = m_desired_count;
       m_table = {table_alloc(m_count), &table_free};
-      clear();
+      return false;
     }
 
-    auto clear() -> void;
+    auto clear_shard(usize thread_index, usize thread_count) -> void;
 
     auto increment_age() -> void {
       m_age = (m_age + 1) & Entry::age_mask;

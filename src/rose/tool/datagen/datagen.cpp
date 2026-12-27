@@ -185,6 +185,9 @@ namespace rose::tool::datagen {
     auto bestmove(Move mv) -> void override {
       move = mv;
     }
+
+    auto complain_about_tt_resize(time::Duration) -> void override {
+    }
   };
 
   static auto do_search(const DatagenConfig& dgc, Engine& engine, const Game& game) -> std::tuple<Score, Move> {
@@ -230,6 +233,8 @@ retry:
       return position;
     }();
 
+    // TODO: Decide if clearing hash and histories should be done here
+
     GameRecord record;
     record.game.set_position(initial_position);
 
@@ -268,6 +273,8 @@ retry:
 
     Engine engine;
     std::mt19937_64 rand {thread_seed};
+
+    engine.reset();
 
     while (!g_stop) {
       const auto game_record = play_game(dgc, rand, engine);
