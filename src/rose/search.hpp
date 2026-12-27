@@ -42,6 +42,7 @@ namespace rose {
   enum EngineMessage {
     ping,
     quit,
+    clear_hash,
     go,
     raw_eval,
   };
@@ -51,6 +52,7 @@ namespace rose {
         idle_barrier(1 + thread_count),
         started_barrier(1 + thread_count),
         output(output),
+        thread_count(static_cast<usize>(thread_count)),
         stats(thread_count),
         transposition_table(initial_tt_size) {
     }
@@ -72,16 +74,15 @@ namespace rose {
     std::atomic<Score> final_score;
 
     // Shared Search Data
+    usize thread_count;
     std::vector<SearchStats> stats;
     tt::TT transposition_table;
 
     auto reset() -> void;
 
-    auto set_hash_size(int mb) -> void;
-    auto set_output(std::shared_ptr<EngineOutput> output) -> void;
-
     auto send_ping() -> void;
     auto send_quit() -> void;
+    auto send_clear_hash() -> void;
     auto send_go(time::TimePoint start_time, const SearchLimit& limits, const Game& g) -> void;
     auto send_raw_eval(const Game& g) -> void;
 

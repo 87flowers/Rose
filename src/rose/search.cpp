@@ -22,7 +22,6 @@
 #include <atomic>
 #include <bit>
 #include <fmt/format.h>
-#include <memory>
 #include <thread>
 #include <variant>
 
@@ -31,16 +30,8 @@ namespace rose {
   auto SearchShared::reset() -> void {
     for (SearchStats& stat : stats)
       stat.reset();
-    transposition_table.clear();
-  }
-
-  auto SearchShared::set_hash_size(int mb) -> void {
-    rose_assert(mb > 0);
-    transposition_table.resize(static_cast<usize>(mb));
-  }
-
-  auto SearchShared::set_output(std::shared_ptr<EngineOutput> output) -> void {
-    this->output = output;
+    transposition_table.ensure_correct_size();
+    send_clear_hash();
   }
 
   auto SearchShared::send_ping() -> void {
@@ -52,6 +43,12 @@ namespace rose {
   auto SearchShared::send_quit() -> void {
     engine_message = EngineMessage::quit;
     idle_barrier.arrive_and_wait();
+  }
+
+  auto SearchShared::send_clear_hash() -> void {
+    engine_message = EngineMessage::clear_hash;
+    idle_barrier.arrive_and_wait();
+    started_barrier.arrive_and_wait();
   }
 
   auto SearchShared::send_go(time::TimePoint start_time, const SearchLimit& limits, const Game& g) -> void {
@@ -151,6 +148,11 @@ namespace rose {
 
       case EngineMessage::quit:
         return;
+
+      case EngineMessage::clear_hash:
+        m_shared.transposition_table.clear_shard(m_id, m_shared.thread_count);
+        m_shared.started_barrier.arrive_and_wait();
+        break;
 
       case EngineMessage::go: {
         const Game& g = *m_shared.search_game;
@@ -310,7 +312,7 @@ namespace rose {
         const i32 pv_stability = depth - pv_last_unstable;
         const i32 score_stability = depth - score_last_unstable;
 
-        const f64 best_move_instability = 1.0 + 2.2634_z * best_move_changes / static_cast<f64>(m_shared.stats.size());
+        const f64 best_move_instability = 1.0 + 2.2634_z * best_move_changes / static_cast<f64>(m_shared.thread_count);
 
         const f32 time_multiplier = std::max(2.0023_z - 1.6810_z * best_move_nodes / total_nodes, 0.5119_z) *
                                     std::max(1.0 - pv_stability * 0.0520_z, 0.6688_z) * std::max(1.0 - score_stability * 0.0471_z, 0.6960_z) *

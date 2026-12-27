@@ -36,6 +36,7 @@ namespace rose {
 
     auto raw_eval(const Game& g) -> Score;
 
+    auto isready() -> void;
     auto wait() -> void;
     auto stop() -> void;
   };

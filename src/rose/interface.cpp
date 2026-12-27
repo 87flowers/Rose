@@ -229,6 +229,7 @@ namespace rose {
   }
 
   auto Interface::uci_isready(Tokenizer&) -> void {
+    m_engine.isready();
     fmt::print("readyok\n");
   }
 

@@ -22,6 +22,8 @@ namespace rose {
     virtual auto info(Info args) -> void = 0;
 
     virtual auto bestmove(Move m) -> void = 0;
+
+    virtual auto complain_about_tt_resize(time::Duration lost_time) -> void = 0;
   };
 
 }  // namespace rose
