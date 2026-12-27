@@ -747,12 +747,14 @@ namespace rose {
               return false;
             }
           }()) {
+        const auto defended_hashes = position.defended_hashes();
         const i32 bonus = std::clamp((best_score - static_eval) * depth * 256_z / 1024, -2048_z, 1024_z);
         m_sd.pawn_correction_history.update(stm, m_hash_stack.back().pawn(), bonus);
         m_sd.non_pawn_correction_history[Color::white].update(stm, m_hash_stack.back().non_pawn(Color::white), bonus);
         m_sd.non_pawn_correction_history[Color::black].update(stm, m_hash_stack.back().non_pawn(Color::black), bonus);
         m_sd.continuation_correction_history.update(stm, sequence_hash(2), bonus);
-        m_sd.defended_correction_history.update(stm, position.defended_hash(), bonus);
+        m_sd.defended_correction_history[Color::white].update(stm, defended_hashes[Color::white], bonus);
+        m_sd.defended_correction_history[Color::black].update(stm, defended_hashes[Color::black], bonus);
       }
 
       tt_store(tt::LookupResult {
@@ -929,11 +931,13 @@ namespace rose {
 
   template<eval::concepts::State Evaluation>
   auto Search<Evaluation>::eval_correction(const Position& position) -> i32 {
+    const auto defended_hashes = position.defended_hashes();
     return m_sd.pawn_correction_history.get(position.stm(), m_hash_stack.back().pawn()) +
            m_sd.non_pawn_correction_history[Color::white].get(position.stm(), m_hash_stack.back().non_pawn(Color::white)) +
            m_sd.non_pawn_correction_history[Color::black].get(position.stm(), m_hash_stack.back().non_pawn(Color::black)) +
            m_sd.continuation_correction_history.get(position.stm(), sequence_hash(2)) +
-           m_sd.defended_correction_history.get(position.stm(), position.defended_hash());
+           m_sd.defended_correction_history[Color::white].get(position.stm(), defended_hashes[Color::white]) +
+           m_sd.defended_correction_history[Color::black].get(position.stm(), defended_hashes[Color::black]);
   }
 
   template<eval::concepts::State Evaluation>

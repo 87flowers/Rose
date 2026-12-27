@@ -724,7 +724,7 @@ namespace rose {
     return result;
   }
 
-  auto Position::defended_hash() const -> u64 {
+  auto Position::defended_hashes() const -> std::array<u64, Color::count> {
     const u8x64 board_vec = m_board.to_vector();
     const m16x64 white_occupied = expand_mask(board_vec.nonzeros().andnot(board_vec.msb()));
     const m16x64 black_occupied = expand_mask(board_vec.msb());
@@ -734,13 +734,13 @@ namespace rose {
     u64x16 h1 = std::bit_cast<u64x16>(black_threats);
     h0 *= u64x16::splat(0xff51afd7ed558ccd);
     h1 *= u64x16::splat(0xff51afd7ed558ccd);
-    h0 ^= h0.shr<32>();
+    h0 ^= h0.shr<47>();
     h1 ^= h1.shr<47>();
     h0 *= u64x16::splat(0xbf58476d1ce4e5b9);
     h1 *= u64x16::splat(0xbf58476d1ce4e5b9);
-    h0 += h0.shr<32>();
+    h0 ^= h0.shr<32>();
     h1 ^= h1.shr<32>();
-    return (h0 + h1).reduce_add();
+    return {h0.reduce_add(), h1.reduce_add()};
   }
 
   auto Position::pin_info() const -> std::tuple<const std::array<PieceMask, 64>&, Bitboard> {
