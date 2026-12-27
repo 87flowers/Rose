@@ -240,7 +240,7 @@ namespace rose {
     auto hashes_after_null_move(Hashes prev) const -> Hashes;
     auto calc_hashes_slow() const -> Hashes;
 
-    auto threat_hash() const -> u64;
+    auto defended_hash() const -> u64;
 
     auto pin_info() const -> std::tuple<const std::array<PieceMask, 64>&, Bitboard>;
     auto calc_pin_info_slow() const -> std::tuple<std::array<PieceMask, 64>, Bitboard>;
