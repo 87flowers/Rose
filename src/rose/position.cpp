@@ -724,6 +724,25 @@ namespace rose {
     return result;
   }
 
+  auto Position::threat_hash() const -> u64 {
+    const u8x64 board_vec = m_board.to_vector();
+    const m16x64 white_occupied = expand_mask(board_vec.nonzeros().andnot(board_vec.msb()));
+    const m16x64 black_occupied = expand_mask(board_vec.msb());
+    const u16x64 white_threats = black_occupied.mask(m_attack_table[Color::white].raw);
+    const u16x64 black_threats = white_occupied.mask(m_attack_table[Color::black].raw);
+    u64x16 h0 = std::bit_cast<u64x16>(white_threats);
+    u64x16 h1 = std::bit_cast<u64x16>(black_threats);
+    h0 *= u64x16::splat(0xff51afd7ed558ccd);
+    h1 *= u64x16::splat(0xff51afd7ed558ccd);
+    h0 ^= h0.shr<32>();
+    h1 ^= h1.shr<47>();
+    h0 *= u64x16::splat(0xbf58476d1ce4e5b9);
+    h1 *= u64x16::splat(0xbf58476d1ce4e5b9);
+    h0 += h0.shr<32>();
+    h1 ^= h1.shr<32>();
+    return (h0 + h1).reduce_add();
+  }
+
   auto Position::pin_info() const -> std::tuple<const std::array<PieceMask, 64>&, Bitboard> {
     if (!m_valid_pin_info) {
       m_valid_pin_info = true;

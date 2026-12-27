@@ -104,4 +104,10 @@ namespace lps2::prelude {
   using vm64x8 = vector_mask<i64, 8>;
   using m64x8 = mask<i64, 8>;
 
+  using u64x16 = vector<u64, 16>;
+  using i64x16 = vector<i64, 16>;
+  using bm64x16 = bit_mask<i64, 16>;
+  using vm64x16 = vector_mask<i64, 16>;
+  using m64x16 = mask<i64, 16>;
+
 }  // namespace lps2::prelude
