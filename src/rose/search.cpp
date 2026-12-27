@@ -715,18 +715,26 @@ namespace rose {
       const i32 cont_bonus = std::min(118_z * depth - 72_z, 1531_z);
       const i32 cont_malus = std::min(107_z * depth - 34_z, 1088_z);
 
+      const i32 threat_bonus = std::min(150_z * depth - 72_z, 1622_z);
+      const i32 threat_malus = std::min(67_z * depth - 26_z, 902_z);
+
       if (best_move.is_noisy()) {
         m_sd.noisy_history.update(stm, position.ptype_at(best_move.from()), best_move, noisy_bonus);
         for (const Move noisy : fail_low_noisies) {
           m_sd.noisy_history.update(stm, position.ptype_at(noisy.from()), noisy, -noisy_malus);
         }
       } else {
+        const auto threat_hashes = position.threat_hashes();
         m_sd.quiet_history.update(stm, enemy_threatened, best_move, quiet_bonus);
+        m_sd.threat_history[Color::white].update(stm, threat_hashes[Color::white], position.ptype_at(best_move.from()), best_move, threat_bonus);
+        m_sd.threat_history[Color::black].update(stm, threat_hashes[Color::black], position.ptype_at(best_move.from()), best_move, threat_bonus);
         for (i32 i : conthists_indexes)
           if (ss[-i].conthist)
             ss[-i].conthist->update(stm, position.ptype_at(best_move.from()), best_move, cont_bonus);
         for (const Move quiet : fail_low_quiets) {
           m_sd.quiet_history.update(stm, enemy_threatened, quiet, -quiet_malus);
+          m_sd.threat_history[Color::white].update(stm, threat_hashes[Color::white], position.ptype_at(quiet.from()), quiet, -threat_malus);
+          m_sd.threat_history[Color::black].update(stm, threat_hashes[Color::black], position.ptype_at(quiet.from()), quiet, -threat_malus);
           for (i32 i : conthists_indexes)
             if (ss[-i].conthist)
               ss[-i].conthist->update(stm, position.ptype_at(quiet.from()), quiet, -cont_malus);
@@ -753,8 +761,6 @@ namespace rose {
         m_sd.non_pawn_correction_history[Color::white].update(stm, m_hash_stack.back().non_pawn(Color::white), bonus);
         m_sd.non_pawn_correction_history[Color::black].update(stm, m_hash_stack.back().non_pawn(Color::black), bonus);
         m_sd.continuation_correction_history.update(stm, sequence_hash(2), bonus);
-        m_sd.threat_correction_history[Color::white].update(stm, threat_hashes[Color::white], bonus);
-        m_sd.threat_correction_history[Color::black].update(stm, threat_hashes[Color::black], bonus);
       }
 
       tt_store(tt::LookupResult {
@@ -935,9 +941,7 @@ namespace rose {
     return m_sd.pawn_correction_history.get(position.stm(), m_hash_stack.back().pawn()) +
            m_sd.non_pawn_correction_history[Color::white].get(position.stm(), m_hash_stack.back().non_pawn(Color::white)) +
            m_sd.non_pawn_correction_history[Color::black].get(position.stm(), m_hash_stack.back().non_pawn(Color::black)) +
-           m_sd.continuation_correction_history.get(position.stm(), sequence_hash(2)) +
-           m_sd.threat_correction_history[Color::white].get(position.stm(), threat_hashes[Color::white]) +
-           m_sd.threat_correction_history[Color::black].get(position.stm(), threat_hashes[Color::black]);
+           m_sd.continuation_correction_history.get(position.stm(), sequence_hash(2));
   }
 
   template<eval::concepts::State Evaluation>

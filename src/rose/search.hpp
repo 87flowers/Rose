@@ -109,10 +109,10 @@ namespace rose {
     QuietHistory quiet_history;
     NoisyHistory noisy_history;
     ContinuationHistory continuation_history;
+    std::array<HashHistory, Color::count> threat_history;
     HashCorrectionHistory pawn_correction_history;
     std::array<HashCorrectionHistory, Color::count> non_pawn_correction_history;
     HashCorrectionHistory continuation_correction_history;
-    std::array<HashCorrectionHistory, Color::count> threat_correction_history;
 
     auto reset() -> void {
       quiet_history.reset();
@@ -122,8 +122,6 @@ namespace rose {
       for (HashCorrectionHistory& h : non_pawn_correction_history)
         h.reset();
       continuation_correction_history.reset();
-      for (HashCorrectionHistory& h : threat_correction_history)
-        h.reset();
     }
   };
 

@@ -133,6 +133,7 @@ namespace rose {
 
     const Color stm = m_position.stm();
     const Bitboard threats = m_position.attack_table(!stm).bitboard_any();
+    const auto threat_hashes = m_position.threat_hashes();
 
     for (isize i = 0; i < m_moves.size(); i++) {
       const Move mv = m_moves[i];
@@ -140,6 +141,8 @@ namespace rose {
 
       i32 score = 0;
       score += m_sd.quiet_history.get(stm, threats, mv);
+      score += m_sd.threat_history[Color::white].get(stm, threat_hashes[Color::white], ptype, mv);
+      score += m_sd.threat_history[Color::black].get(stm, threat_hashes[Color::black], ptype, mv);
       for (i32 i : conthists_indexes)
         if (m_ss[-i].conthist)
           score += m_ss[-i].conthist->get(stm, ptype, mv);
