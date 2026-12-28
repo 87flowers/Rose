@@ -216,8 +216,10 @@ namespace rose {
     auto tt_store(tt::LookupResult lr) -> void;
 
     [[nodiscard]] auto make_move(SearchStack* ss, const Position& position, Move mv) -> Position;
-    [[nodiscard]] auto make_null_move(SearchStack* ss, const Position& position) -> Position;
     auto unmake_move(SearchStack* ss) -> void;
+
+    [[nodiscard]] auto make_null_move(SearchStack* ss, const Position& position) -> Position;
+    auto unmake_null_move(SearchStack* ss) -> void;
   };
 
 }  // namespace rose

@@ -458,7 +458,7 @@ namespace rose {
         m_in_null_move_search = true;
         const Score null_score = -search<expected.next()>(ctrl, null_position, pv, -beta, -beta + 1, ss + 1, ply + 1, depth - reduction);
         m_in_null_move_search = false;
-        unmake_move(ss);
+        unmake_null_move(ss);
 
         if (m_shared.stopping)
           return 0;
@@ -985,8 +985,17 @@ namespace rose {
   }
 
   template<eval::concepts::State Evaluation>
+  auto Search<Evaluation>::unmake_move(SearchStack* ss) -> void {
+    m_evaluation.pop();
+    m_hash_stack.pop_back();
+    ss->move = Move::none();
+    ss->conthist = nullptr;
+    ss[1].raw_static_eval = score::none;
+    ss[1].static_eval = score::none;
+  }
+
+  template<eval::concepts::State Evaluation>
   auto Search<Evaluation>::make_null_move(SearchStack* ss, const Position& position) -> Position {
-    m_evaluation.push();
     m_hash_stack.push_back(position.hashes_after_null_move(m_hash_stack.back()));
     m_shared.transposition_table.prefetch(m_hash_stack.back().full());
     const Position child_position = position.null_move();
@@ -998,8 +1007,7 @@ namespace rose {
   }
 
   template<eval::concepts::State Evaluation>
-  auto Search<Evaluation>::unmake_move(SearchStack* ss) -> void {
-    m_evaluation.pop();
+  auto Search<Evaluation>::unmake_null_move(SearchStack* ss) -> void {
     m_hash_stack.pop_back();
     ss->move = Move::none();
     ss->conthist = nullptr;
