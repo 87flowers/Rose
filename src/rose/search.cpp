@@ -241,95 +241,102 @@ namespace rose {
       });
     }
 
-    i32 pv_last_unstable = 0;
-    i32 score_last_unstable = 0;
-    f64 best_move_changes = 0.0;
+    if (m_root_moves.empty()) {
+      last_pv.clear();
+      last_score = m_root.is_in_check() ? score::mated(0) : 0;
+      last_depth = 0;
+      last_seldepth = 0;
+    } else {
+      i32 pv_last_unstable = 0;
+      i32 score_last_unstable = 0;
+      f64 best_move_changes = 0.0;
 
-    for (i32 depth = 1; depth < max_depth; depth++) {
-      m_seldepth = 0;
+      for (i32 depth = 1; depth < max_depth; depth++) {
+        m_seldepth = 0;
 
-      Line pv {};
-      Score alpha = -score::infinity;
-      Score beta = score::infinity;
-      Score delta = 18_z;
-      Score score = score::none;
+        Line pv {};
+        Score alpha = -score::infinity;
+        Score beta = score::infinity;
+        Score delta = 18_z;
+        Score score = score::none;
 
-      if (depth >= 4) {
-        alpha = last_score - delta;
-        beta = last_score + delta;
-      }
-
-      i32 aspiration_reduction = 0;
-
-      while (true) {
-        m_search_stack = {};
-        pv.clear();
-        m_nmr_ply = std::nullopt;
-        m_in_null_move_search = false;
-        m_iid_iteration = 0;
-
-        const i32 aspiration_depth = std::max(1, depth - aspiration_reduction);
-        SearchStack* ss = &m_search_stack[search_stack_offset];
-        score = search<NodeType::pv, true>(ctrl, m_root, pv, alpha, beta, ss, 0, aspiration_depth);
-
-        if (score <= alpha) {
-          aspiration_reduction = 0;
-          beta = (alpha + beta) / 2;
-          alpha = std::max(score - delta, -score::infinity);
-        } else if (score >= beta) {
-          aspiration_reduction = std::min(aspiration_reduction + 1, 3);
-          beta = std::min(score + delta, score::infinity);
-        } else {
-          break;
+        if (depth >= 4) {
+          alpha = last_score - delta;
+          beta = last_score + delta;
         }
 
-        delta += delta;
+        i32 aspiration_reduction = 0;
+
+        while (true) {
+          m_search_stack = {};
+          pv.clear();
+          m_nmr_ply = std::nullopt;
+          m_in_null_move_search = false;
+          m_iid_iteration = 0;
+
+          const i32 aspiration_depth = std::max(1, depth - aspiration_reduction);
+          SearchStack* ss = &m_search_stack[search_stack_offset];
+          score = search<NodeType::pv, true>(ctrl, m_root, pv, alpha, beta, ss, 0, aspiration_depth);
+
+          if (score <= alpha) {
+            aspiration_reduction = 0;
+            beta = (alpha + beta) / 2;
+            alpha = std::max(score - delta, -score::infinity);
+          } else if (score >= beta) {
+            aspiration_reduction = std::min(aspiration_reduction + 1, 3);
+            beta = std::min(score + delta, score::infinity);
+          } else {
+            break;
+          }
+
+          delta += delta;
+
+          if (m_shared.stopping)
+            break;
+        }
 
         if (m_shared.stopping)
           break;
-      }
 
-      if (m_shared.stopping)
-        break;
+        if (last_pv.first_move() != pv.first_move())
+          pv_last_unstable = depth;
+        if (std::abs(last_score - score) >= 30_z)
+          score_last_unstable = depth;
 
-      if (last_pv.first_move() != pv.first_move())
-        pv_last_unstable = depth;
-      if (std::abs(last_score - score) >= 30_z)
-        score_last_unstable = depth;
+        if (last_depth >= 1 && last_pv.first_move() != pv.first_move())
+          best_move_changes += 1.0;
 
-      if (last_depth >= 1 && last_pv.first_move() != pv.first_move())
-        best_move_changes += 1.0;
+        last_score = score;
+        last_pv = pv;
+        last_depth = depth;
+        last_seldepth = m_seldepth;
 
-      last_score = score;
-      last_pv = pv;
-      last_depth = depth;
-      last_seldepth = m_seldepth;
+        if (is_main_thread()) {
+          const f64 best_move_nodes = find_root_move(pv.first_move()).nodes;
+          const f64 total_nodes = stats().nodes.load(std::memory_order_relaxed);
 
-      if (is_main_thread()) {
-        const f64 best_move_nodes = find_root_move(pv.first_move()).nodes;
-        const f64 total_nodes = stats().nodes.load(std::memory_order_relaxed);
+          const i32 pv_stability = depth - pv_last_unstable;
+          const i32 score_stability = depth - score_last_unstable;
 
-        const i32 pv_stability = depth - pv_last_unstable;
-        const i32 score_stability = depth - score_last_unstable;
+          const f64 best_move_instability = 1.0 + 2.2634_z * best_move_changes / static_cast<f64>(m_shared.thread_count);
 
-        const f64 best_move_instability = 1.0 + 2.2634_z * best_move_changes / static_cast<f64>(m_shared.thread_count);
+          const f32 time_multiplier = std::max(2.0023_z - 1.6810_z * best_move_nodes / total_nodes, 0.5119_z) *
+                                      std::max(1.0 - pv_stability * 0.0520_z, 0.6688_z) * std::max(1.0 - score_stability * 0.0471_z, 0.6960_z) *
+                                      best_move_instability;
 
-        const f32 time_multiplier = std::max(2.0023_z - 1.6810_z * best_move_nodes / total_nodes, 0.5119_z) *
-                                    std::max(1.0 - pv_stability * 0.0520_z, 0.6688_z) * std::max(1.0 - score_stability * 0.0471_z, 0.6960_z) *
-                                    best_move_instability;
+          best_move_changes *= 0.5;
 
-        best_move_changes *= 0.5;
-
-        if (ctrl.check_soft_termination(stats(), depth, time_multiplier))
-          break;
-        print_info();
+          if (ctrl.check_soft_termination(stats(), depth, time_multiplier))
+            break;
+          print_info();
+        }
       }
     }
 
     m_shared.stop();
 
     if (is_main_thread()) {
-      if (last_pv.pv.empty()) {
+      if (last_pv.pv.empty() && !m_root_moves.empty()) {
         last_score = emergency_move(last_pv);
         last_depth = 0;
       }

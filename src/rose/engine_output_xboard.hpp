@@ -37,7 +37,8 @@ namespace rose {
     }
 
     auto bestmove(Move m) -> void override {
-      interface.xboard_engine_moved(m);
+      if (m.is_some())
+        interface.xboard_engine_moved(m);
       fmt::print("move {}\n", m.to_string(format));
       std::fflush(stdout);
     }
