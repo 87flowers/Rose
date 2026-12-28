@@ -753,8 +753,8 @@ namespace rose {
         m_sd.pawn_correction_history.update(stm, m_hash_stack.back().pawn(), bonus);
         m_sd.non_pawn_correction_history[Color::white].update(stm, m_hash_stack.back().non_pawn(Color::white), bonus);
         m_sd.non_pawn_correction_history[Color::black].update(stm, m_hash_stack.back().non_pawn(Color::black), bonus);
-        m_sd.continuation_correction_history.update(stm, sequence_hash(2), bonus);
-        m_sd.continuation_correction_history.update(stm, move_hash(1) ^ move_hash(3), bonus);
+        m_sd.continuation_correction_history.update(stm, move_pair_hash(1, 2), bonus);
+        m_sd.continuation_correction_history.update(stm, move_pair_hash(1, 3), bonus);
       }
 
       tt_store(tt::LookupResult {
@@ -934,8 +934,8 @@ namespace rose {
     return m_sd.pawn_correction_history.get(position.stm(), m_hash_stack.back().pawn()) +
            m_sd.non_pawn_correction_history[Color::white].get(position.stm(), m_hash_stack.back().non_pawn(Color::white)) +
            m_sd.non_pawn_correction_history[Color::black].get(position.stm(), m_hash_stack.back().non_pawn(Color::black)) +
-           m_sd.continuation_correction_history.get(position.stm(), sequence_hash(2)) +
-           m_sd.continuation_correction_history.get(position.stm(), move_hash(1) ^ move_hash(3));
+           m_sd.continuation_correction_history.get(position.stm(), move_pair_hash(1, 2)) +
+           m_sd.continuation_correction_history.get(position.stm(), move_pair_hash(1, 3));
   }
 
   template<eval::concepts::State Evaluation>
@@ -952,9 +952,8 @@ namespace rose {
   }
 
   template<eval::concepts::State Evaluation>
-  auto Search<Evaluation>::sequence_hash(i32 offset) -> u64 {
-    const usize index = std::max<i32>(static_cast<i32>(m_hash_stack.size()) - 1 - offset, 0);
-    return m_hash_stack[index].full() ^ m_hash_stack.back().full();
+  auto Search<Evaluation>::move_pair_hash(i32 offset0, i32 offset1) -> u64 {
+    return move_hash(offset0) * 3 + move_hash(offset1);
   }
 
   template<eval::concepts::State Evaluation>

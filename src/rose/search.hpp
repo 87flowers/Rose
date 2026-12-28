@@ -210,7 +210,7 @@ namespace rose {
     auto correct_eval(const Position& position, Score raw_static_eval, i32 correction) -> Score;
 
     auto move_hash(i32 offset) -> u64;
-    auto sequence_hash(i32 offset) -> u64;
+    auto move_pair_hash(i32 offset0, i32 offset1) -> u64;
 
     auto tt_load() -> tt::LookupResult;
     auto tt_store(tt::LookupResult lr) -> void;
