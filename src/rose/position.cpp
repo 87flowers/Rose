@@ -948,7 +948,7 @@ namespace rose {
     }
 
     // Parse ply
-    if (const auto ply = parse_u16(ply_str); *ply && *ply != 0 && *ply < 10000) {
+    if (const auto ply = parse_u16(ply_str); ply && *ply != 0 && *ply < 10000) {
       result.m_ply = (*ply - 1) * 2 + static_cast<u16>(result.m_stm.to_index());
     } else {
       return std::unexpected(ParseError::out_of_range);
