@@ -301,7 +301,7 @@ namespace rose {
       if (move_str.empty())
         break;
       const auto m = Move::parse(move_str, m_format, m_game.position());
-      if (!m) [[unlikely]]
+      if (!m || !m_game.position().is_legal(*m)) [[unlikely]]
         return print_illegal_move(move_str);
       m_game.move(m.value());
     }
