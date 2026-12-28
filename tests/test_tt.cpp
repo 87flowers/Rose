@@ -11,6 +11,8 @@ using namespace rose;
 
 auto basic() -> void {
   tt::TT transposition_table {8};
+  transposition_table.ensure_correct_size();
+  transposition_table.clear_shard(0, 1);
 
   const u64 hash = 0xc7e672b3132ccc8a;
   const int ply = 3;
