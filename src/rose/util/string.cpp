@@ -4,7 +4,6 @@
 
 #include <charconv>
 #include <optional>
-#include <sstream>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -13,11 +12,22 @@
 namespace rose {
 
   auto string_split(std::string text, char delim) -> std::vector<std::string> {
-    std::string line;
+    if (text.empty())
+      return {};
+
     std::vector<std::string> v;
-    std::stringstream ss(text);
-    while (std::getline(ss, line, delim))
-      v.push_back(line);
+    usize i = 0;
+
+    while (true) {
+      const auto j = text.find(delim, i);
+      if (j == std::string::npos) {
+        v.push_back(text.substr(i));
+        break;
+      }
+      v.push_back(text.substr(i, j - i));
+      i = j + 1;
+    }
+
     return v;
   }
 
