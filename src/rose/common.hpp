@@ -59,6 +59,7 @@ namespace rose {
     too_many_kings,
     too_many_pieces,
     inconsistency,
+    nstm_king_in_check,
   };
 
   struct Color {
@@ -215,6 +216,8 @@ struct fmt::formatter<rose::ParseError, char> {
       return fmt::format_to(ctx.out(), "Too Many Pieces");
     case rose::ParseError::inconsistency:
       return fmt::format_to(ctx.out(), "Inconsistency");
+    case rose::ParseError::nstm_king_in_check:
+      return fmt::format_to(ctx.out(), "Illegal Position: Not Side-To-Move King Is In Check");
     }
     std::unreachable();
   }

@@ -268,6 +268,8 @@ namespace rose {
 
     static auto unpack(const viri::PackedBoard& packed) -> std::expected<Position, ParseError>;
 
+    auto verify() const -> std::optional<ParseError>;
+
     auto dump() const -> void;
 
     auto to_string(MoveFormat format) const -> std::string;

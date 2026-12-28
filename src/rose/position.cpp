@@ -957,6 +957,9 @@ namespace rose {
     result.m_since_null = 0;
     result.m_attack_table = result.calc_attacks_slow();
 
+    if (const auto err = result.verify())
+      return std::unexpected(*err);
+
     return result;
   }
 
@@ -1020,7 +1023,18 @@ namespace rose {
     result.m_since_null = 0;
     result.m_attack_table = result.calc_attacks_slow();
 
+    if (const auto err = result.verify())
+      return std::unexpected(*err);
+
     return result;
+  }
+
+  auto Position::verify() const -> std::optional<ParseError> {
+    if (!king_sq(Color::white).is_valid() || !king_sq(Color::black).is_valid())
+      return ParseError::invalid_board;
+    if (!attack_table(stm()).read(king_sq(!stm())).is_empty())
+      return ParseError::nstm_king_in_check;
+    return std::nullopt;
   }
 
   auto Position::dump() const -> void {
