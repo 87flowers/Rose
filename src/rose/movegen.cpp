@@ -20,10 +20,10 @@ namespace rose {
     using V = lps2::vector<u16, T::size>;
     using BM = lps2::bit_mask<u16, T::size>;
     const V y = BM {mask}.compress(std::bit_cast<V>(v));
-    std::memcpy(data.data() + len, &y, sizeof(V));
+    std::memcpy(data() + len, &y, sizeof(V));
 #else
     for (int i = 0; i < count; i++, mask &= mask - 1)
-      std::memcpy(data.data() + len + i, reinterpret_cast<char*>(&v.raw) + std::countr_zero(mask) * sizeof(u16), sizeof(u16));
+      std::memcpy(data() + len + i, reinterpret_cast<char*>(&v.raw) + std::countr_zero(mask) * sizeof(u16), sizeof(u16));
 #endif
     len += count;
   }
@@ -36,10 +36,10 @@ namespace rose {
     using V = lps2::vector<u32, T::size / 2>;
     using BM = lps2::bit_mask<u32, T::size / 2>;
     const V y = BM {mask}.compress(std::bit_cast<V>(v));
-    std::memcpy(data.data() + len, &y, sizeof(V));
+    std::memcpy(data() + len, &y, sizeof(V));
 #else
     for (int i = 0; i < count; i++, mask &= mask - 1)
-      std::memcpy(data.data() + len + i * 2, reinterpret_cast<char*>(&v.raw) + std::countr_zero(mask) * sizeof(u16) * 2, sizeof(u16) * 2);
+      std::memcpy(data() + len + i * 2, reinterpret_cast<char*>(&v.raw) + std::countr_zero(mask) * sizeof(u16) * 2, sizeof(u16) * 2);
 #endif
     len += count * 2;
   }
@@ -52,10 +52,10 @@ namespace rose {
     using V = lps2::vector<u64, T::size / 4>;
     using BM = lps2::bit_mask<u64, T::size / 4>;
     const V y = BM {mask}.compress(std::bit_cast<V>(v));
-    std::memcpy(data.data() + len, &y, sizeof(V));
+    std::memcpy(data() + len, &y, sizeof(V));
 #else
     for (int i = 0; i < count; i++, mask &= mask - 1)
-      std::memcpy(data.data() + len + i * 4, reinterpret_cast<char*>(&v.raw) + std::countr_zero(mask) * sizeof(u16) * 4, sizeof(u16) * 4);
+      std::memcpy(data() + len + i * 4, reinterpret_cast<char*>(&v.raw) + std::countr_zero(mask) * sizeof(u16) * 4, sizeof(u16) * 4);
 #endif
     len += count * 4;
   }
