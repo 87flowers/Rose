@@ -140,13 +140,13 @@ namespace rose {
     } else if (pos_type == "frc") {
       const std::string_view index_str = it.next();
       const auto index = parse_int(index_str);
-      if (!index || *index >= 960)
+      if (!index || *index < 0 || *index >= 960)
         return print_protocol_error("position", "invalid frc index: {}", index_str);
       m_game.set_position(Position::frcstartpos(*index));
     } else if (pos_type == "dfrc") {
       const std::string_view index_str = it.next();
       const auto index = parse_int(index_str);
-      if (!index || *index >= 960 * 960)
+      if (!index || *index < 0 || *index >= 960 * 960)
         return print_protocol_error("position", "invalid dfrc index: {}", index_str);
       m_game.set_position(Position::dfrcstartpos(*index));
     } else if (pos_type == "fen") {
@@ -192,6 +192,8 @@ namespace rose {
         DO_PART(time, binc);
       } else if (part == "movestogo") {
         DO_PART(time, movestogo);
+        if (*limits.movestogo == 0)
+          return print_protocol_error("go", "0 is not a valid value for movestogo");
       } else if (part == "movetime") {
         DO_PART(time, movetime);
       } else if (part == "nodes") {
@@ -557,7 +559,9 @@ namespace rose {
 
   auto Interface::xboard_undo(Tokenizer&) -> void {
     m_engine.wait();
-    m_game.unmove();
+    const bool success = m_game.unmove();
+    if (!success)
+      return print_protocol_error("undo", "No moves to undo");
   }
 
   auto Interface::xboard_memory(Tokenizer& it) -> void {

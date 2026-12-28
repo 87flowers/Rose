@@ -63,10 +63,14 @@ namespace rose {
       m_position_stack.emplace_back(m_position_stack.back().move(m));
     }
 
-    auto unmove() -> void {
+    [[nodiscard]] auto unmove() -> bool {
+      if (m_move_stack.empty())
+        return false;
+
       m_position_stack.pop_back();
       m_move_stack.pop_back();
       m_hash_stack.pop_back();
+      return true;
     }
 
     auto print_game_record() const -> void;
