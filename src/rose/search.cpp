@@ -492,7 +492,7 @@ namespace rose {
       search<NodeType::pv>(ctrl, position, pv, alpha, beta, ss, ply, iid_depth);
       m_iid_iteration--;
 
-      hint_move = ss[1].best_move;
+      hint_move = ss->best_move;
 
       const auto iid_tte = tt_load();
       if (m_iid_iteration > 0 && iid_tte.depth >= depth)
