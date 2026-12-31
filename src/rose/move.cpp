@@ -67,13 +67,15 @@ namespace rose {
     if (promo && !promo->is_valid_promo())
       return std::unexpected(ParseError::invalid_char);
 
+    const Color stm = context.stm();
+
     const Place src_place = context.board()[from];
     const Place dest_place = context.board()[to];
 
     const PieceType ptype = src_place.ptype();
     const bool capture = !dest_place.is_empty();
 
-    if (src_place.color() != context.stm())
+    if (src_place.color() != stm)
       return std::unexpected(ParseError::color_violation);
 
     if (!promo.has_value()) {
@@ -83,21 +85,21 @@ namespace rose {
         if (std::abs(from.raw - to.raw) == 16)
           return make(from, to, MoveFlags::double_push);
       }
-      if (ptype == PieceType::k) {
-        if (to == context.rook_info().aside(context.stm()))
+      if (ptype == PieceType::k && to.rank() == stm.to_back_rank() && from.rank() == stm.to_back_rank()) {
+        if (to == context.rook_info().aside(stm))
           return make(from, to, MoveFlags::castle_aside);
-        if (to == context.rook_info().hside(context.stm()))
+        if (to == context.rook_info().hside(stm))
           return make(from, to, MoveFlags::castle_hside);
-        if (classical && from.file() == 4 && to.file() == 2)
-          return make(from, context.rook_info().aside(context.stm()), MoveFlags::castle_aside);
-        if (classical && from.file() == 4 && to.file() == 6)
-          return make(from, context.rook_info().hside(context.stm()), MoveFlags::castle_hside);
+        if (classical && from.file() == 4 && to.file() == 2 && context.rook_info().aside(stm).is_valid())
+          return make(from, context.rook_info().aside(stm), MoveFlags::castle_aside);
+        if (classical && from.file() == 4 && to.file() == 6 && context.rook_info().hside(stm).is_valid())
+          return make(from, context.rook_info().hside(stm), MoveFlags::castle_hside);
       }
       return make(from, to, capture ? MoveFlags::cap_normal : MoveFlags::normal);
     }
 
     // This check needs to be here because castling = king captures rook.
-    if (capture && dest_place.color() == context.stm())
+    if (capture && dest_place.color() == stm)
       return std::unexpected(ParseError::color_violation);
 
     const auto mf = [&]() -> std::expected<MoveFlags, ParseError> {
