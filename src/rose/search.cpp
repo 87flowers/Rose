@@ -474,7 +474,7 @@ namespace rose {
           if (m_nmr_ply.has_value()) {
             return null_score;
           } else {
-            const i32 reduced_depth = std::min(std::max(tte.depth + 1, depth / 2), depth - reduction);
+            const i32 reduced_depth = std::min(std::max(tte.depth + 1, depth / 2), std::max(1, depth - reduction));
             m_nmr_ply = ply;
             const Score score = search<expected>(ctrl, position, pv, alpha, beta, ss, ply, reduced_depth);
             m_nmr_ply = std::nullopt;
