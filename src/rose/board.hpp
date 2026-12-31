@@ -30,6 +30,8 @@ namespace rose {
     }
 
     constexpr auto to_piece_mask() const -> PieceMask;
+
+    constexpr auto operator==(const PieceId&) const -> bool = default;
   };
 
   struct PieceMask {

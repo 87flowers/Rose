@@ -21,11 +21,13 @@ namespace rose {
     }
 
     constexpr auto set_aside(Color color, Square sq) -> void {
+      rose_assert(sq.is_valid());
       raw &= ~(static_cast<u32>(0x00FF) << (color.to_index() * 16));
       raw |= static_cast<u32>(sq.raw) << (color.to_index() * 16);
     }
 
     constexpr auto set_hside(Color color, Square sq) -> void {
+      rose_assert(sq.is_valid());
       raw &= ~(static_cast<u32>(0xFF00) << (color.to_index() * 16));
       raw |= static_cast<u32>(sq.raw) << (color.to_index() * 16 + 8);
     }
@@ -45,6 +47,7 @@ namespace rose {
     }
 
     constexpr auto unset(Color color, Square sq) -> void {
+      rose_assert(sq.is_valid());
       const u8x16 x = to_vector();
       const m8x16 mask = x.eq(u8x16::splat(sq.raw));
       const u8x16 y = mask.select(x, u8x16::splat(0x80));
@@ -56,6 +59,7 @@ namespace rose {
     }
 
     constexpr auto has(Square sq) const -> bool {
+      rose_assert(sq.is_valid());
       return to_vector().eq(u8x16::splat(sq.raw)).to_bits() & 0b1111;
     }
 

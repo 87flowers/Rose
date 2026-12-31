@@ -155,9 +155,9 @@ namespace rose {
       const std::string_view castle = it.next();
       const std::string_view enpassant = it.next();
       const std::string_view clock_50mr = it.next();
-      const std::string_view ply = it.next();
+      const std::string_view full_move_counter = it.next();
 
-      const auto pos = Position::parse(board, color, castle, enpassant, clock_50mr, ply);
+      const auto pos = Position::parse(board, color, castle, enpassant, clock_50mr, full_move_counter);
       if (!pos) [[unlikely]]
         return print_protocol_error("position", "invalid fen provided: {}", pos.error());
       m_game.set_position(pos.value());

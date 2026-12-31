@@ -823,44 +823,52 @@ namespace rose {
                        std::string_view castle_str,
                        std::string_view enpassant_str,
                        std::string_view clock_50mr_str,
-                       std::string_view ply_str) -> std::expected<Position, ParseError> {
+                       std::string_view fmc_str) -> std::expected<Position, ParseError> {
     Position result {};
 
     // Parse board
     {
-      usize place_index = 0, i = 0;
+      usize i = 0;
       std::array<u8, 2> id {{0x01, 0x01}};
-      for (; place_index < 64 && i < board_str.size(); i++) {
-        const i8 file = static_cast<i8>(place_index % 8);
-        const i8 rank = static_cast<i8>(7 - place_index / 8);
-        const Square sq = Square::from_file_and_rank(file, rank);
+      i8 file = 0, rank = 7;
+      for (; !(rank == 0 && file == 8) && i < board_str.size(); i++) {
         const char ch = board_str[i];
+
         if (ch == '/') {
-          if (file != 0 || place_index == 0)
+          if (file != 8 || rank <= 0)
             return std::unexpected(ParseError::invalid_char);
-        } else if (ch >= '1' and ch <= '8') {
+          file = 0;
+          rank--;
+          continue;
+        }
+        if (file >= 8)
+          return std::unexpected(ParseError::invalid_board);
+
+        const Square sq = Square::from_file_and_rank(file, rank);
+
+        if (ch >= '1' and ch <= '8') {
           const usize spaces = ch - '0';
           if (file + spaces > 8)
             return std::unexpected(ParseError::invalid_char);
-          place_index += spaces;
+          file += spaces;
         } else if (ch == 'k' || ch == 'K') {
           const Color color = static_cast<Color::Underlying>(ch == 'k');
           const u8 current_id = 0x00;
           if (auto err = result.unsafe_put_piece(current_id, color, PieceType::k, sq))
             return std::unexpected(*err);
-          place_index++;
+          file++;
         } else if (const auto p = PieceType::parse(ch); p) {
           const auto [pt, c] = *p;
           u8& current_id = id[c.to_index()];
           if (auto err = result.unsafe_put_piece(current_id, c, pt, sq))
             return std::unexpected(*err);
-          place_index++;
+          file++;
           current_id++;
         } else {
           return std::unexpected(ParseError::invalid_char);
         }
       }
-      if (place_index != 64 || i != board_str.size())
+      if (!(rank == 0 && file == 8) || i != board_str.size())
         return std::unexpected(ParseError::invalid_length);
     }
 
@@ -947,9 +955,9 @@ namespace rose {
       return std::unexpected(ParseError::out_of_range);
     }
 
-    // Parse ply
-    if (const auto ply = parse_u16(ply_str); ply && *ply != 0 && *ply < 10000) {
-      result.m_ply = (*ply - 1) * 2 + static_cast<u16>(result.m_stm.to_index());
+    // Parse full move counter
+    if (const auto fmc = parse_u16(fmc_str); fmc && *fmc != 0 && *fmc < 10000) {
+      result.m_ply = (*fmc - 1) * 2 + static_cast<u16>(result.m_stm.to_index());
     } else {
       return std::unexpected(ParseError::out_of_range);
     }
@@ -971,6 +979,7 @@ namespace rose {
       const auto piece_list = packed.piece_list();
       std::array<u8, 2> id {{0x01, 0x01}};
       usize i = 0;
+      rose_assert(packed.occupied.popcount() <= 32);
       for (const Square sq : packed.occupied) {
         const viri::Piece ch = piece_list[i++];
         const Color color = viri::piece_color(ch);
@@ -1018,13 +1027,13 @@ namespace rose {
     result.m_50mr = packed.fifty_move_clock;
 
     // Parse ply
+    rose_assert(packed.full_move_counter > 0);
     result.m_ply = (packed.full_move_counter - 1) * 2 + static_cast<u16>(result.m_stm.to_index());
 
     result.m_since_null = 0;
     result.m_attack_table = result.calc_attacks_slow();
 
-    if (const auto err = result.verify())
-      return std::unexpected(*err);
+    assert(!result.verify().has_value());
 
     return result;
   }
@@ -1034,6 +1043,39 @@ namespace rose {
       return ParseError::invalid_board;
     if (!attack_table(stm()).read(king_sq(!stm())).is_empty())
       return ParseError::nstm_king_in_check;
+    if (enpassant().is_valid()) {
+      if (enpassant().rank() != (m_stm == Color::white ? 5 : 2))
+        return ParseError::invalid_enpassant_field;
+      if (!place_at(enpassant()).is_empty())
+        return ParseError::invalid_enpassant_field;
+
+      const Place ep_victim = place_at(enpassant_victim_sq());
+      if (ep_victim.color() == m_stm || ep_victim.ptype() != PieceType::p)
+        return ParseError::invalid_enpassant_field;
+
+      // Having two checkers is impossible. There are two possibilities for having two checkers:
+      //
+      // 1. A geometrical impossibility (I cannot produce a FEN showing this because this is literally impossible.)
+      //    A double pawn push causes check in one of two ways:
+      //    a. The pushed pawn checks the king.
+      //    b. The pushed pawn reveals a slider that checks the king.
+      //    It is impossible for both of these to be true, as that requires the squares to be co-linear:
+      //    1. The slider
+      //    2. The source square of the pawn
+      //    3. One of the two squares the pawn is threatening at its destination
+      //       (i.e. the king square where it can be checked by the pawn)
+      //    A simple look at the geometry of the board demonstrates that this is impossible (the attack rays of
+      //    a queen placed at the pawn source square will never pass through either square the king needs to be in).
+      //
+      // 2. An invalid prior board position (An invalid FEN is k3r3/8/8/3p4/4K3/8/8/8 w - d6 0 1.)
+      //    The king was already in check and we obtain a second check after moving the pawn.
+      //    This is clearly invalid as the prior position was invalid (nstm was in check).
+      if (checkers().popcount() >= 2)
+        return ParseError::invalid_enpassant_field;
+
+      if (is_in_check() && !what_is(!m_stm, checkers().lsb()).is_slider() && checkers().lsb() != ep_victim.id())
+        return ParseError::invalid_enpassant_field;
+    }
     return std::nullopt;
   }
 

@@ -117,6 +117,7 @@ namespace rose::viri {
 
     auto ep() const -> Square {
       const auto index = narrow_cast<u8>(stm_ep & 0x7F);
+      rose_assert(index <= 64);
       if (index == 64)
         return Square::invalid();
       return Square {index};

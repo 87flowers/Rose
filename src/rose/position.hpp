@@ -88,6 +88,8 @@ namespace rose {
         return ParseError::invalid_board;
       if (pt == PieceType::k && m_piece_list_sq[c.to_index()].m[id].is_valid())
         return ParseError::too_many_kings;
+      if (pt == PieceType::p && (sq.rank() == 0 || sq.rank() == 7))
+        return ParseError::invalid_board;
       if (id >= m_piece_list_sq[c.to_index()].m.size())
         return ParseError::too_many_pieces;
 
@@ -160,6 +162,11 @@ namespace rose {
       return m_piece_list_sq[color.to_index()][PieceId::king()];
     }
 
+    auto enpassant_victim_sq() const -> Square {
+      rose_assert(m_enpassant.is_valid());
+      return Square::from_file_and_rank(m_enpassant.file(), m_stm == Color::white ? 4 : 3);
+    }
+
     auto place_at(Square sq) const -> Place {
       rose_assert(sq.is_valid());
       return m_board.mailbox[sq.raw];
@@ -210,10 +217,6 @@ namespace rose {
       return board().bitboard_for<ptype>();
     }
 
-    auto is_valid() const -> bool {
-      return attack_table(m_stm).read(king_sq(!m_stm)).is_empty();
-    }
-
     auto checkers() const -> PieceMask {
       return attack_table(!m_stm).read(king_sq(m_stm));
     }
@@ -253,10 +256,10 @@ namespace rose {
       const std::string_view castling = it.next();
       const std::string_view enpassant = it.next();
       const std::string_view clock_50mr = it.next();
-      const std::string_view ply = it.next();
+      const std::string_view full_move_counter = it.next();
       if (!it.rest().empty())
         return std::unexpected(ParseError::invalid_length);
-      return parse(board, color, castling, enpassant, clock_50mr, ply);
+      return parse(board, color, castling, enpassant, clock_50mr, full_move_counter);
     }
 
     static auto parse(std::string_view board,
@@ -264,7 +267,7 @@ namespace rose {
                       std::string_view castle,
                       std::string_view enpassant,
                       std::string_view clock_50mr,
-                      std::string_view ply) -> std::expected<Position, ParseError>;
+                      std::string_view full_move_counter) -> std::expected<Position, ParseError>;
 
     static auto unpack(const viri::PackedBoard& packed) -> std::expected<Position, ParseError>;
 

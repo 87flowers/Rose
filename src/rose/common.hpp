@@ -1,5 +1,4 @@
 #pragma once
-
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -60,6 +59,7 @@ namespace rose {
     too_many_pieces,
     inconsistency,
     nstm_king_in_check,
+    invalid_enpassant_field,
   };
 
   struct Color {
@@ -218,6 +218,8 @@ struct fmt::formatter<rose::ParseError, char> {
       return fmt::format_to(ctx.out(), "Inconsistency");
     case rose::ParseError::nstm_king_in_check:
       return fmt::format_to(ctx.out(), "Illegal Position: Not Side-To-Move King Is In Check");
+    case rose::ParseError::invalid_enpassant_field:
+      return fmt::format_to(ctx.out(), "Invalid En Passant Field");
     }
     std::unreachable();
   }

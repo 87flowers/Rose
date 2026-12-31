@@ -21,7 +21,7 @@ namespace rose {
     }
 
     constexpr auto is_valid() const -> bool {
-      return (raw & 0x80) == 0;
+      return raw < count;
     }
 
     constexpr auto to_index() const -> usize {
@@ -50,6 +50,8 @@ namespace rose {
     }
 
     static constexpr auto from_file_and_rank(i8 file, i8 rank) -> Square {
+      rose_assert(file >= 0 && file < 8);
+      rose_assert(rank >= 0 && rank < 8);
       return {narrow_cast<u8>(rank * 8 + file)};
     }
 

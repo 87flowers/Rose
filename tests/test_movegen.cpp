@@ -34,7 +34,7 @@ auto double_check() -> void {
 
     std::unordered_set<Move> got_moves;
     for (const auto m : got_movelist) {
-      if (position.move(m).is_valid()) {
+      if (position.is_legal(m)) {
         got_moves.insert(m);
         fmt::print("{}\n", m.to_string(MoveFormat::frc));
       }
