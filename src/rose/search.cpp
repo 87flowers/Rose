@@ -416,7 +416,7 @@ namespace rose {
         return score::none;
       if (ss->raw_static_eval != score::none)
         return ss->raw_static_eval;
-      if (tte.raw_eval != score::none)
+      if (tte.is_some() && tte.raw_eval != score::none)
         return tte.raw_eval;
       return eval(position);
     }();
@@ -838,7 +838,7 @@ namespace rose {
         return score::none;
       if (ss->raw_static_eval != score::none)
         return ss->raw_static_eval;
-      if (tte.raw_eval != score::none)
+      if (tte.is_some() && tte.raw_eval != score::none)
         return tte.raw_eval;
       return eval(position);
     }();
