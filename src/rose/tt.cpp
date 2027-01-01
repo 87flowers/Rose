@@ -44,7 +44,8 @@ namespace rose::tt {
 
     if (const usize j = bucket.lookup_fragment(fragment); j < bucket.entries.size()) {
       const Entry& entry = bucket.entries[j];
-      return entry.to_result(ply);
+      if (const auto result = entry.to_result(ply); result.is_some())
+        return result;
     }
     return {};
   }
