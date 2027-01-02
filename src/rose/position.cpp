@@ -391,7 +391,7 @@ namespace rose {
     const PieceId src_id = src_place.id();
     const PieceId dest_id = dest_place.id();
 
-    if (src_place.ptype() == PieceType::k) {
+    if (src_place.ptype() == PieceType::k && !m.is_castle()) {
       observer.on_king_move(new_pos, m_stm, from, to);
     }
 
@@ -468,6 +468,8 @@ namespace rose {
       const Square rook_src = m.to();
       const PieceId king_id = m_board[king_src].id();
       const PieceId rook_id = m_board[rook_src].id();
+
+      observer.on_king_move(new_pos, m_stm, king_src, king_dest);
 
       new_pos.remove_piece<true>(m_stm, king_src, king_id);
       observer.on_remove(*this, m_stm, PieceType::k, king_src);
